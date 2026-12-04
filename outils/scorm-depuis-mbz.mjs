@@ -289,9 +289,11 @@ for (const section of sections) {
     // propre liste : on ne la répète pas, la plateforme décompresse tout).
     ressources.push(`    <resource identifier="RES_${id}" type="webcontent" adlcp:scormtype="sco" href="${escXml(href)}">\n      <file href="${escXml(href)}"/>\n    </resource>`);
     const el = accueil ? { id, titre: nom, href, type: genre, accueil } : { id, titre: nom, href, type: genre };
-    // Les entraînements se distinguent des capsules dans le sommaire : 📝
+    // Dans le sommaire, chaque élément dit ce qu'il est : 📝 entraînement
     // devant leur nom (sauf si le nom Totara l'a déjà, « 📝 Activités - … »).
     if (genre === 'exercices' && !/^s*📝/u.test(nom)) el.icone = '📝';
+    // Les capsules (cours en vidéo) : 🎬, choisi par l'utilisateur (04/12).
+    if (genre === 'scorm') el.icone = '🎬';
     if (FACULTATIF.includes(nom.trim())) { el.facultatif = true; vuesFacultatives.add(nom.trim()); }
     sommaire.push(el);
     console.log(`  ✓ ${dossier} · ${genre} · ${nom}${type === 'scorm' ? (accueil ? ` (accueil : ${accueil.objectifs.length} objectif(s), ${accueil.duree || 'durée ?'}, ${accueil.image ? 'couverture' : 'formatrice'})` : ' (pas d’objectifs ni de durée dans sa description : pas d’écran d’accueil)') : ''}`);

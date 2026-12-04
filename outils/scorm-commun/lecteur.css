@@ -232,5 +232,5 @@ button:not(:disabled), [role="button"], label[for], summary { cursor: var(--curs
 .confirmer-carte p { margin: 0; line-height: 1.5; }
 .confirmer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 
-/* Icône 📝 des entraînements dans le sommaire (les capsules n'en ont pas). */
+/* Icône du sommaire : 📝 entraînement, 🎬 capsule. */
 .som-ico { margin-right: .35em; }
