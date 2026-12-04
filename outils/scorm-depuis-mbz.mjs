@@ -32,16 +32,23 @@ const args = process.argv.slice(2);
 const MULTI = args.includes('--multi');
 /* --sans "<nom>" : une activité de la sauvegarde laissée hors du paquet. */
 const SANS = args.flatMap((a, i) => (a === '--sans' && args[i + 1] ? [args[i + 1].trim()] : []));
+/* --facultatif "<nom>" : une activité gardée dans le paquet, mais qui ne compte
+ * pas pour le terminer (synthèse facultative, hors enveloppe). Répétable. */
+const FACULTATIF = args.flatMap((a, i) => (a === '--facultatif' && args[i + 1] ? [args[i + 1].trim()] : []));
 /* --images <dossier> : couvertures faites à part, « <nom exact de l'activité>.png »
  * (pour une capsule qui n'en a pas sur la plateforme). Elles prennent le pas
  * sur l'image de la description. Ce dossier reste hors du dépôt. */
 const IMAGES = (() => { const i = args.indexOf('--images'); return i >= 0 ? args[i + 1] : ''; })();
 const ecartees = new Set();
-const [src, out] = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--sans' && args[i - 1] !== '--images');
-if (!src || !out) { console.error('usage : node outils/scorm-depuis-mbz.mjs [--multi] [--sans "<nom d’activité>"] [--images <dossier>] <dossier-mbz> <sortie.zip>'); process.exit(1); }
+const [src, out] = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--sans' && args[i - 1] !== '--images' && args[i - 1] !== '--facultatif');
+if (!src || !out) { console.error('usage : node outils/scorm-depuis-mbz.mjs [--multi] [--sans "<nom d’activité>"] [--facultatif "<nom d’activité>"] [--images <dossier>] <dossier-mbz> <sortie.zip>'); process.exit(1); }
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const RACINE = path.resolve(ICI, '..');
 const SITE = 'https://guillaumecci.github.io/IlIIllllIIlllIIlllIIIIlIIIIIIl/';
+/* Introductions des pages d'entraînement (objectifs, durée) quand la page
+ * Totara n'en a pas (vide ou « Texte ») : outils/scorm-intros.json, clé =
+ * adresse des exercices après le site (« decouverte-client/cadre.html?module=1-2-2&theme=s2 »). */
+const INTROS = (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'scorm-intros.json'), 'utf8')); } catch { return {}; } })();
 const ACCUEILS = (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'scorm-accueils.json'), 'utf8')); } catch { return {}; } })();
 
 /* ── Lecture des XML de la sauvegarde ─────────────────────────────── */
@@ -154,6 +161,7 @@ const boutonTermine =`<div class="mc" id="mc"><button class="btn" type="button">
 const achevement = manuel => manuel ? '<script>SCO.manualComplete("mc");</script>' : '<script>SCO.completeOnView();</script>';
 
 const items = [];
+const vuesFacultatives = new Set();
 const A_COPIER = new Set(); // modules d'exercices à mettre dans le paquet (« atelier-vente/1-1-1 »)
 const parcours = [];   // le sommaire du lecteur : sections et éléments
 const sommaire = [];   // les éléments de la section en cours
@@ -210,7 +218,7 @@ for (const section of sections) {
       if (exercices) {
         genre = 'exercices';
         // Nos exercices : la page suit l'apprenant (commun/activites.js).
-        const texte = contenu.replace(iframe[0], '');
+        let texte = contenu.replace(iframe[0], '');
         // Un lien direct vers un module (…/<parcours>/<module>/index.html?embed=module&theme=…)
         // passe par le cadre, comme les autres : transition avec le logo entre
         // deux exercices, plein écran et suivi relayés de la même façon.
@@ -229,6 +237,10 @@ for (const section of sections) {
         if (!surSite || !mod || !/^[\w-]+$/.test(mod)) throw new Error(`${nom} : adresse d'exercices non reconnue (${adresse}) — impossible de les mettre dans le paquet`);
         if (!fs.existsSync(path.join(RACINE, surSite[1], mod))) throw new Error(`${nom} : module ${surSite[1]}/${mod} introuvable dans le dépôt`);
         A_COPIER.add(`${surSite[1]}/${mod}`);
+        const vide = !texte.replace(/<[^>]*>|&nbsp;/g, '').trim() || /^texte$/i.test(texte.replace(/<[^>]*>|&nbsp;/g, '').trim());
+        const ecrite = INTROS[adresse.slice(SITE.length)];
+        if (vide && ecrite) texte = ecrite.html;
+        else if (vide) console.warn(`  ! ${nom} : page sans introduction sur Totara, et rien dans outils/scorm-intros.json (${adresse.slice(SITE.length)})`);
         adresse = `../site/${surSite[1]}/cadre.html?${surSite[2]}`;
         ecrire(`${dossier}/index.html`, page({
           titre: nom,
@@ -276,7 +288,12 @@ for (const section of sections) {
     // Une ressource par SCO, avec ses fichiers (les SCORM repris gardent leur
     // propre liste : on ne la répète pas, la plateforme décompresse tout).
     ressources.push(`    <resource identifier="RES_${id}" type="webcontent" adlcp:scormtype="sco" href="${escXml(href)}">\n      <file href="${escXml(href)}"/>\n    </resource>`);
-    sommaire.push(accueil ? { id, titre: nom, href, type: genre, accueil } : { id, titre: nom, href, type: genre });
+    const el = accueil ? { id, titre: nom, href, type: genre, accueil } : { id, titre: nom, href, type: genre };
+    // Les entraînements se distinguent des capsules dans le sommaire : 📝
+    // devant leur nom (sauf si le nom Totara l'a déjà, « 📝 Activités - … »).
+    if (genre === 'exercices' && !/^s*📝/u.test(nom)) el.icone = '📝';
+    if (FACULTATIF.includes(nom.trim())) { el.facultatif = true; vuesFacultatives.add(nom.trim()); }
+    sommaire.push(el);
     console.log(`  ✓ ${dossier} · ${genre} · ${nom}${type === 'scorm' ? (accueil ? ` (accueil : ${accueil.objectifs.length} objectif(s), ${accueil.duree || 'durée ?'}, ${accueil.image ? 'couverture' : 'formatrice'})` : ' (pas d’objectifs ni de durée dans sa description : pas d’écran d’accueil)') : ''}`);
   }
   if (enfants.length) items.push(`      <item identifier="SEC_${section.numero}">\n        <title>${escXml(section.nom || `Section ${section.numero}`)}</title>\n${enfants.join('\n')}\n      </item>`);
@@ -284,6 +301,8 @@ for (const section of sections) {
 }
 // Un nom demandé avec --sans mais absent de la sauvegarde : on arrête (faute de frappe).
 const introuvables = SANS.filter(x => !ecartees.has(x));
+const sansFacultatif = FACULTATIF.filter(x => !vuesFacultatives.has(x));
+if (sansFacultatif.length) { console.error(`Activité introuvable (--facultatif) : ${sansFacultatif.join(' ; ')}`); process.exit(1); }
 if (introuvables.length) { console.error(`Activité introuvable (--sans) : ${introuvables.join(' ; ')}`); process.exit(1); }
 
 if (!MULTI) {

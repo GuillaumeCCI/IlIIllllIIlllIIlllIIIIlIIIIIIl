@@ -7,5 +7,21 @@
       "Cibler le vrai point de blocage pour y répondre avec des arguments adaptés."
     ],
     "duree": "10 minutes"
+  },
+  "Comprendre et s’adapter au client": {
+    "objectifs": [
+      "Citer les différentes attitudes d'écoute de Porter ;",
+      "Appliquer l'attitude de compréhension pour s'adapter au client ;",
+      "Utiliser les expressions et termes adaptés à la réclamation client."
+    ],
+    "duree": "15 minutes"
+  },
+  "Détecter les besoins et motivations d’achat": {
+    "objectifs": [
+      "Définir les questions à poser pour découvrir les besoins et les problématiques du client ;",
+      "Poser dans le bon ordre les quatre types de questions de la méthode SPIN : situation, problème, implication, nécessité ;",
+      "Faire prendre conscience au client de l'enjeu de son problème avant de proposer une solution."
+    ],
+    "duree": "10 minutes"
   }
 }

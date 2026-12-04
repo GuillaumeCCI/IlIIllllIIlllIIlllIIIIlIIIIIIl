@@ -5,7 +5,8 @@
  * du lecteur. Il croit parler à la plateforme : il trouve ici une API SCORM
  * 1.2 (window.API) qui lui est propre. Le lecteur garde l'état de chaque
  * élément (statut, score, reprise) et envoie à la vraie plateforme :
- *   · cmi.core.lesson_status : « completed » quand tous les éléments sont faits ;
+ *   · cmi.core.lesson_status : « completed » quand tous les éléments sont faits
+ *     (sauf ceux marqués facultatif : synthèse hors enveloppe) ;
  *   · cmi.core.score.raw : moyenne des éléments notés ;
  *   · cmi.suspend_data : l'état de tous les éléments (4 096 caractères au
  *     plus : on retire d'abord les réponses écrites des exercices, puis les
@@ -17,6 +18,8 @@
   var items = [];
   P.sections.forEach(function (s, si) { s.items.forEach(function (it) { it.section = si; items.push(it); }); });
   var byId = {}; items.forEach(function (it, i) { it.index = i; byId[it.id] = it; });
+  // Ce qui compte pour terminer le parcours : tout, sauf le facultatif.
+  var requis = items.filter(function (it) { return !it.facultatif; });
 
   /* ── L'état, lu sur la plateforme ─────────────────────────────────── */
   var reel = SCO.init();
@@ -69,8 +72,8 @@
     dessiner();
     if (!reel) return;
     var sd = compacter();
-    var tous = items.every(function (it) { return fait(it.id); });
-    var notes = items.map(function (it) { return (etat.i[it.id] || {}).r; }).filter(function (r) { return typeof r === 'number'; });
+    var tous = requis.every(function (it) { return fait(it.id); });
+    var notes = requis.map(function (it) { return (etat.i[it.id] || {}).r; }).filter(function (r) { return typeof r === 'number'; });
     var score = notes.length ? String(Math.round(notes.reduce(function (a, b) { return a + b; }, 0) / notes.length)) : '';
     var deja = SCO.get('cmi.core.lesson_status');
     var statut = tous || deja === 'completed' ? 'completed' : 'incomplete';
@@ -174,7 +177,7 @@
     '</ul>');
   var etiquette = function (it) { return fait(it.id) ? 'fait' : commence(it.id) ? 'en cours' : 'à faire'; };
   function dessiner() {
-    var n = items.filter(function (it) { return fait(it.id); }).length;
+    var n = requis.filter(function (it) { return fait(it.id); }).length;
     liste.innerHTML = P.sections.map(function (s, si) {
       return '<section class="som-section' + (ouvertes[si] ? ' is-ouverte' : '') + '">' +
         '<button type="button" class="som-sec-titre" data-sec="' + si + '" aria-expanded="' + ouvertes[si] + '">' +
@@ -187,7 +190,7 @@
             '<span class="sr">, ' + etiquette(it) + '</span></span></a></li>';
         }).join('') + '</ul></section>';
     }).join('');
-    document.getElementById('barre-avance').innerHTML = '<b>' + n + '</b> sur ' + items.length + ' faits';
+    document.getElementById('barre-avance').innerHTML = '<b>' + n + '</b> sur ' + requis.length + ' faits';
     if (courant) {
       document.getElementById('barre-titre').textContent = courant.titre;
       document.getElementById('prec').disabled = courant.index === 0;

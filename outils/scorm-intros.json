@@ -1,0 +1,48 @@
+{
+  "_lisezmoi": "Introductions des pages d'entraînement (objectifs, durée) quand la page Totara n'en a pas. Clé = adresse des exercices après le site. Utilisé par scorm-depuis-mbz.mjs seulement si la page est vide ou ne contient que « Texte ». Sources : fiches M1.2.1 et M1.2.2 (Activités, synthèse optionnelle).",
+  "decouverte-client/cadre.html?module=1-2-1&theme=s1": {
+    "html": "<p>Avant de commencer, faites le point sur votre pratique : pour chaque critère de la grille « Est-ce que j'écoute vraiment mon client ? », cochez votre niveau dans la colonne Début.&nbsp;<br><br>Soyez honnête : personne ne vous note, c'est votre point de départ.</p><h4><span>⏱️Temps estimé : 5 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s2": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Reconnaître les six attitudes d'écoute de Porter.<br>- Anticiper l'effet de chaque attitude sur le client.</p><h4><span>⏱️Temps estimé : 15 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s3": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Pratiquer les trois types de reformulation : l'écho, le reflet et la synthèse.<br>- Reprendre les mots du client sans rien ajouter, et faire valider sa synthèse.</p><h4><span>⏱️Temps estimé : 20 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s4": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Repérer les attitudes d'écoute utilisées dans un entretien réel.<br>- Repérer les signaux verbaux et non verbaux du client.</p><h4><span>⏱️Temps estimé : 25 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s5&ex=5.1": {
+    "html": "<p>Au cours de cet entraînement, vous travaillerez l'objectif suivant :&nbsp;<br><br>- Juger, à l'aide de critères, si la posture d'un vendeur est adaptée aux signaux du client.</p><h4><span>⏱️Temps estimé : 15 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s5&ex=5.2": {
+    "html": "<p>Au cours de cet entraînement, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Produire des réponses d'écoute active adaptées au profil et aux réactions d'un client.<br>- Vous exprimer à l'oral comme à l'écrit, comme face à un vrai client.</p><h4><span>⏱️Temps estimé : 30 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-1&theme=s9": {
+    "html": "<p>Pour finir, remplissez la colonne Fin de la grille « Est-ce que j'écoute vraiment mon client ? », sans regarder votre première colonne. Comparez ensuite les deux et répondez aux questions « Ma progression ».&nbsp;<br><br>Une colonne Fin plus basse sur un critère est souvent bon signe : vous voyez mieux ce qu'il exige.</p><h4><span>⏱️Temps estimé : 10 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s1": {
+    "html": "<p>Avant de commencer, faites le point sur votre pratique : pour chaque critère de la grille « Est-ce que je découvre vraiment le besoin de mon client ? », cochez votre niveau dans la colonne Début.&nbsp;<br><br>Soyez honnête : personne ne vous note, c'est votre point de départ.</p><h4><span>⏱️Temps estimé : 5 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s2": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Reconnaître les types de questions : ouvertes, fermées, alternatives…<br>- Placer chaque question au bon étage de la technique de l'entonnoir.</p><h4><span>⏱️Temps estimé : 20 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s3": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Distinguer le besoin explicite du besoin implicite.<br>- Formuler la question qui permet de vérifier une hypothèse.</p><h4><span>⏱️Temps estimé : 25 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s4": {
+    "html": "<p>Au cours de ces entraînements, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Repérer les motivations d'achat dans les mots du client.<br>- Hiérarchiser ses besoins.</p><h4><span>⏱️Temps estimé : 25 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s5&ex=5.1": {
+    "html": "<p>Au cours de cet entraînement, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Juger la qualité d'un guide de questionnement à l'aide de critères.<br>- Améliorer les questions qui ne font pas parler le client.</p><h4><span>⏱️Temps estimé : 25 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s5&ex=5.2": {
+    "html": "<p>Au cours de cet entraînement, vous travaillerez les objectifs suivants :&nbsp;<br><br>- Construire un guide de questionnement.<br>- Le mettre en œuvre dans une découverte simulée.<br>- Analyser les questions posées.</p><h4><span>⏱️Temps estimé : 45 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s6": {
+    "html": "<p>Cette synthèse est facultative : elle ne compte pas pour terminer le module. Vous y travaillerez les objectifs suivants :&nbsp;<br><br>- Mobiliser en une seule production tout ce que vous avez travaillé : types de questions, entonnoir, relances, besoins explicites et implicites, motivations d'achat, hiérarchisation.<br>- Choisir votre option selon votre façon d'apprendre et votre métier : L'entretien dont vous êtes le héros, Le coach ou Ma banque de questions terrain. Vous pouvez en faire plusieurs.</p><h4><span>⏱️Temps estimé : 45 à 60 minutes.</span></h4>"
+  },
+  "decouverte-client/cadre.html?module=1-2-2&theme=s9": {
+    "html": "<p>Pour finir, remplissez la colonne Fin de la grille « Est-ce que je découvre vraiment le besoin de mon client ? », sans regarder votre première colonne. Comparez ensuite les deux et répondez aux questions « Ma progression ».&nbsp;<br><br>Une colonne Fin plus basse sur un critère est souvent bon signe : vous voyez mieux ce qu'il exige.</p><h4><span>⏱️Temps estimé : 10 minutes.</span></h4>"
+  }
+}
