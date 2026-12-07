@@ -134,9 +134,10 @@ for (let i = 0; i < recents.length; i++) {
 const heuresRecentes = mesure / 3600000;
 const heuresMesurees = ANCIEN.heures + heuresRecentes;
 const versionsRecentes = versions.filter(v => v.t >= ANCIEN.finJour).length;
-// 12 jours retirés à la demande de l'utilisateur (07/12/2026).
+// 12 jours retirés du total en jours de 7 h (tuile bleu nuit), à la demande
+// de l'utilisateur (07/12/2026) ; les heures et les jours de travail ne bougent pas.
 const JOURS_RETIRES = 12;
-const nbJours = ANCIEN.jours + jours.size - JOURS_RETIRES;
+const nbJours = ANCIEN.jours + jours.size;
 demandes += ANCIEN.demandes;
 const debut = ANCIEN.debut, fin = new Date(instants[instants.length - 1]);
 const toutesImages = [...modules.flatMap(m => m.images), ...moteurImages];
@@ -268,7 +269,7 @@ const postes = [
 ];
 const parZone = Object.entries(versionsParZone).sort((a, b) => b[1] - a[1]);
 const corpsTemps = `<p class="sous">Du ${fmt(debut)} au ${fmt(fin)} ${fin.getFullYear()} · ${maj}.</p>
-<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>~ ${nf(demandes)}</b><span>demandes de corrections et d’ajustements</span></div><div class="tuile"><b>${nbJours} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7)} à ${nf(total[1] / 7)} jours de travail de 7 h</span></div></div>
+<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>~ ${nf(demandes)}</b><span>demandes de corrections et d’ajustements</span></div><div class="tuile"><b>${nbJours} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7 - JOURS_RETIRES)} à ${nf(total[1] / 7 - JOURS_RETIRES)} jours de travail de 7 h</span></div></div>
 <table><thead><tr><th>Poste</th><th>Temps</th><th>Détails</th><th>Part estimée du total</th></tr></thead><tbody>
 ${postes.map(([p, t, k, v, d]) => `<tr><td class="poste">${esc(p)}<br><span class="pastille ${k}">${k === 'mesure' ? 'mesuré' : 'estimé'}</span></td><td class="tps">${esc(t)}</td><td>${esc(d)}</td><td style="white-space:nowrap"><span class="barre"><i style="width:${part(v)}%"></i></span>${part(v)} %</td></tr>`).join('')}
 </tbody></table>
