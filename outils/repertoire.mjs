@@ -134,7 +134,9 @@ for (let i = 0; i < recents.length; i++) {
 const heuresRecentes = mesure / 3600000;
 const heuresMesurees = ANCIEN.heures + heuresRecentes;
 const versionsRecentes = versions.filter(v => v.t >= ANCIEN.finJour).length;
-const nbJours = ANCIEN.jours + jours.size;
+// 12 jours retirés à la demande de l'utilisateur (07/12/2026).
+const JOURS_RETIRES = 12;
+const nbJours = ANCIEN.jours + jours.size - JOURS_RETIRES;
 demandes += ANCIEN.demandes;
 const debut = ANCIEN.debut, fin = new Date(instants[instants.length - 1]);
 const toutesImages = [...modules.flatMap(m => m.images), ...moteurImages];
