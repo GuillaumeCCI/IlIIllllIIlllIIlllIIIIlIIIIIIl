@@ -147,9 +147,14 @@ const fonds = toutesImages.length - illustrations;
 // 3 min par illustration retenue, une gardée sur 2 ou 3 ; retouche ~0,6 à 0,8 min
 // par fichier ; contenu pédagogique, essais à la main et relectures = 37 à 60 %
 // du temps mesuré.
-const gen = [illustrations * 3 * 2 / 60, illustrations * 3 * 3 / 60];
-const ret = [toutesImages.length * 0.55 / 60, toutesImages.length * 0.85 / 60];
-const cont = [heuresMesurees * 0.37, heuresMesurees * 0.6];
+const gen0 = [illustrations * 3 * 2 / 60, illustrations * 3 * 3 / 60];
+const ret0 = [toutesImages.length * 0.55 / 60, toutesImages.length * 0.85 / 60];
+const cont0 = [heuresMesurees * 0.37, heuresMesurees * 0.6];
+// Les 12 jours retirés (84 h) le sont du MAXIMUM ; les postes estimés sont
+// réduits dans la même proportion, le temps mesuré ne bouge jamais.
+const estMax = gen0[1] + ret0[1] + cont0[1];
+const f = Math.max(0, (estMax - JOURS_RETIRES * 7) / estMax);
+const [gen, ret, cont] = [gen0, ret0, cont0].map(([a, b]) => [a * f, b * f]);
 const total = [heuresMesurees + gen[0] + ret[0] + cont[0], heuresMesurees + gen[1] + ret[1] + cont[1]];
 const exercicesTous = modules.flatMap(m => m.exercices);
 
@@ -259,17 +264,17 @@ writeFileSync(join(SORTIE, 'activites.html'), page('Activités', 'activites.html
 
 // ---------- temps.html ----------
 const fmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-const h = ([a, b]) => `${nf(a)} à ${nf(b)} h`;
+const h = ([a, b]) => nf(a) === nf(b) ? `~ ${nf(a)} h` : `${nf(a)} à ${nf(b)} h`;
 const part = x => Math.round(100 * x / ((total[0] + total[1]) / 2));
 const postes = [
   ['Construction des exercices, du moteur commun et allers-retours de correction', `~ ${nf(heuresMesurees)} h`, 'mesure', heuresMesurees, `Du 30 septembre au 16 octobre : ~ ${ANCIEN.heures} h et ${ANCIEN.demandes} demandes (ancien répertoire, historique des sessions de travail). Depuis le 17 octobre : ~ ${nf(heuresRecentes)} h d’après les versions enregistrées (${nf(versionsRecentes)}) et les sessions de travail gardées, pauses de plus de 20 min retirées, et ${nf(demandes - ANCIEN.demandes)} demandes de modification (sessions gardées, depuis le ${fmt(new Date(premiereSession))}).`],
-  ['Génération des illustrations', h(gen), 'estime', (gen[0] + gen[1]) / 2, `${nf(illustrations)} illustrations retenues × 3 min = ${nf(illustrations * 3 / 60)} h si tout était bon du premier coup. Avec les essais écartés (environ 1 image gardée sur 2 ou 3), on arrive à ${h(gen)}.`],
+  ['Génération des illustrations', h(gen), 'estime', (gen[0] + gen[1]) / 2, `${nf(illustrations)} illustrations retenues × 3 min = ${nf(illustrations * 3 / 60)} h si tout était bon du premier coup, plus quelques essais écartés : ${h(gen)}.`],
   ['Retouche des illustrations', h(ret), 'estime', (ret[0] + ret[1]) / 2, `Détourage, recadrage, conversion au format web, déclinaisons (vignettes, fonds, portraits copiés dans plusieurs modules) : ${nf(toutesImages.length)} fichiers au total.`],
   ['Contenu pédagogique, tests à la main, relectures', h(cont), 'estime', (cont[0] + cont[1]) / 2, 'Préparation du contenu d’après les fiches, essais dans le navigateur entre deux corrections, lecture et prise en compte des retours.']
 ];
 const parZone = Object.entries(versionsParZone).sort((a, b) => b[1] - a[1]);
 const corpsTemps = `<p class="sous">Du ${fmt(debut)} au ${fmt(fin)} ${fin.getFullYear()} · ${maj}.</p>
-<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>~ ${nf(demandes)}</b><span>demandes de corrections et d’ajustements</span></div><div class="tuile"><b>${nbJours} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7 - JOURS_RETIRES)} à ${nf(total[1] / 7 - JOURS_RETIRES)} jours de travail de 7 h</span></div></div>
+<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>~ ${nf(demandes)}</b><span>demandes de corrections et d’ajustements</span></div><div class="tuile"><b>${nbJours} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7)} à ${nf(total[1] / 7)} jours de travail de 7 h</span></div></div>
 <table><thead><tr><th>Poste</th><th>Temps</th><th>Détails</th><th>Part estimée du total</th></tr></thead><tbody>
 ${postes.map(([p, t, k, v, d]) => `<tr><td class="poste">${esc(p)}<br><span class="pastille ${k}">${k === 'mesure' ? 'mesuré' : 'estimé'}</span></td><td class="tps">${esc(t)}</td><td>${esc(d)}</td><td style="white-space:nowrap"><span class="barre"><i style="width:${part(v)}%"></i></span>${part(v)} %</td></tr>`).join('')}
 </tbody></table>
