@@ -119,15 +119,24 @@ if (existsSync(dossierSessions)) {
     }
   }
 }
+// Début du chantier : l'ancien répertoire (perdu, chiffres relevés sur sa
+// capture) couvrait du 30 septembre au 16 octobre. On les ajoute tels quels
+// et on ne mesure ici qu'À PARTIR du 17 octobre, pour ne rien compter deux fois.
+const ANCIEN = { debut: new Date('2026-09-30T09:00:00'), finJour: Date.parse('2026-10-17T00:00:00'), heures: 41, demandes: 270, jours: 11, illustrations: 210 };
 instants.sort((a, b) => a - b);
+const recents = instants.filter(t => t >= ANCIEN.finJour);
 let mesure = 0;
 const jours = new Set();
-for (let i = 0; i < instants.length; i++) {
-  jours.add(new Date(instants[i]).toLocaleDateString('fr-FR'));
-  if (i && instants[i] - instants[i - 1] <= PAUSE) mesure += instants[i] - instants[i - 1];
+for (let i = 0; i < recents.length; i++) {
+  jours.add(new Date(recents[i]).toLocaleDateString('fr-FR'));
+  if (i && recents[i] - recents[i - 1] <= PAUSE) mesure += recents[i] - recents[i - 1];
 }
-const heuresMesurees = mesure / 3600000;
-const debut = new Date(instants[0]), fin = new Date(instants[instants.length - 1]);
+const heuresRecentes = mesure / 3600000;
+const heuresMesurees = ANCIEN.heures + heuresRecentes;
+const versionsRecentes = versions.filter(v => v.t >= ANCIEN.finJour).length;
+const nbJours = ANCIEN.jours + jours.size;
+demandes += ANCIEN.demandes;
+const debut = ANCIEN.debut, fin = new Date(instants[instants.length - 1]);
 const toutesImages = [...modules.flatMap(m => m.images), ...moteurImages];
 const illustrations = toutesImages.filter(i => /illustrations|accueil|clients|visages|dialogues|cartes|apercus|retours/.test(i.rel)).length;
 const fonds = toutesImages.length - illustrations;
@@ -250,14 +259,14 @@ const fmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }
 const h = ([a, b]) => `${nf(a)} à ${nf(b)} h`;
 const part = x => Math.round(100 * x / ((total[0] + total[1]) / 2));
 const postes = [
-  ['Construction des exercices, du moteur commun et allers-retours de correction', `~ ${nf(heuresMesurees)} h`, 'mesure', heuresMesurees, `Versions enregistrées (${nf(versions.length)}) et sessions de travail gardées, pauses de plus de 20 min retirées. ${demandes ? `${nf(demandes)} demandes de modification dans les sessions encore gardées (depuis le ${fmt(new Date(premiereSession))}).` : ''}`],
+  ['Construction des exercices, du moteur commun et allers-retours de correction', `~ ${nf(heuresMesurees)} h`, 'mesure', heuresMesurees, `Du 30 septembre au 16 octobre : ~ ${ANCIEN.heures} h et ${ANCIEN.demandes} demandes (ancien répertoire, historique des sessions de travail). Depuis le 17 octobre : ~ ${nf(heuresRecentes)} h d’après les versions enregistrées (${nf(versionsRecentes)}) et les sessions de travail gardées, pauses de plus de 20 min retirées, et ${nf(demandes - ANCIEN.demandes)} demandes de modification (sessions gardées, depuis le ${fmt(new Date(premiereSession))}).`],
   ['Génération des illustrations', h(gen), 'estime', (gen[0] + gen[1]) / 2, `${nf(illustrations)} illustrations retenues × 3 min = ${nf(illustrations * 3 / 60)} h si tout était bon du premier coup. Avec les essais écartés (environ 1 image gardée sur 2 ou 3), on arrive à ${h(gen)}.`],
   ['Retouche des illustrations', h(ret), 'estime', (ret[0] + ret[1]) / 2, `Détourage, recadrage, conversion au format web, déclinaisons (vignettes, fonds, portraits copiés dans plusieurs modules) : ${nf(toutesImages.length)} fichiers au total.`],
   ['Contenu pédagogique, tests à la main, relectures', h(cont), 'estime', (cont[0] + cont[1]) / 2, 'Préparation du contenu d’après les fiches, essais dans le navigateur entre deux corrections, lecture et prise en compte des retours.']
 ];
 const parZone = Object.entries(versionsParZone).sort((a, b) => b[1] - a[1]);
 const corpsTemps = `<p class="sous">Du ${fmt(debut)} au ${fmt(fin)} ${fin.getFullYear()} · ${maj}.</p>
-<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>${demandes ? '~ ' + nf(demandes) : nf(versions.length)}</b><span>${demandes ? 'demandes de corrections et d’ajustements' : 'versions enregistrées'}</span></div><div class="tuile"><b>${jours.size} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7)} à ${nf(total[1] / 7)} jours de travail de 7 h</span></div></div>
+<div class="tuiles"><div class="tuile"><b>~ ${nf(heuresMesurees)} h</b><span>de construction et de reprises, mesurées</span></div><div class="tuile"><b>~ ${nf(demandes)}</b><span>demandes de corrections et d’ajustements</span></div><div class="tuile"><b>${nbJours} jours</b><span>de travail, du ${fmt(debut)} au ${fmt(fin)}</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations retenues (~ 3 min de génération chacune)</span></div><div class="tuile fort"><b>${h(total)}</b><span>au total, soit ${nf(total[0] / 7)} à ${nf(total[1] / 7)} jours de travail de 7 h</span></div></div>
 <table><thead><tr><th>Poste</th><th>Temps</th><th>Détails</th><th>Part estimée du total</th></tr></thead><tbody>
 ${postes.map(([p, t, k, v, d]) => `<tr><td class="poste">${esc(p)}<br><span class="pastille ${k}">${k === 'mesure' ? 'mesuré' : 'estimé'}</span></td><td class="tps">${esc(t)}</td><td>${esc(d)}</td><td style="white-space:nowrap"><span class="barre"><i style="width:${part(v)}%"></i></span>${part(v)} %</td></tr>`).join('')}
 </tbody></table>
@@ -265,11 +274,11 @@ ${postes.map(([p, t, k, v, d]) => `<tr><td class="poste">${esc(p)}<br><span clas
 <table><tbody>${parZone.map(([z, n]) => `<tr><td class="poste">${esc(z)}</td><td class="tps">${nf(n)}</td><td style="white-space:nowrap"><span class="barre"><i style="width:${Math.round(100 * n / parZone[0][1])}%"></i></span></td></tr>`).join('')}</tbody></table>
 <h2>Ce qui a été produit</h2>
 <div class="tuiles">${PARCOURS.map(p => { const ms = modules.filter(m => m.parcours === p.nom); return `<div class="tuile"><b>${ms.reduce((a, m) => a + m.exercices.length, 0)}</b><span>activités · ${esc(p.nom)} (${ms.length} module${ms.length > 1 ? 's' : ''}, ${ms.reduce((a, m) => a + m.images.length, 0)} images)</span></div>`; }).join('')}</div>
-<p class="note">Avant le 12 octobre, les modules étaient dans des dépôts séparés dont l’historique n’a pas été gardé : l’ancien répertoire comptait, du 30 septembre au 16 octobre, environ 41 h mesurées, 270 demandes et 210 illustrations. Les sessions de travail ne sont gardées qu’un mois environ : avant le ${demandes ? fmt(new Date(premiereSession)) : '—'}, seules les versions enregistrées servent à la mesure, ce qui la sous-estime (le temps entre deux versions éloignées de plus de 20 min n’est pas compté).</p>`;
+<p class="note">Ensemble des travaux depuis le début du chantier (30 septembre) : Techniques de vente, Découverte client, Management inclusif, moteur commun, outils SCORM et autres pages. Les chiffres du 30 septembre au 16 octobre viennent de l’ancien répertoire. Les sessions de travail ne sont gardées qu’un mois environ : du 17 octobre au ${fmt(new Date(premiereSession - 86400000))}, seules les versions enregistrées servent à la mesure et les demandes de cette période ne sont pas comptées ; le temps et les demandes sont donc sous-estimés. Les illustrations comptées sont celles présentes aujourd’hui dans les modules (${nf(illustrations)}, contre ${ANCIEN.illustrations} au 16 octobre).</p>`;
 writeFileSync(join(SORTIE, 'temps.html'), page('Temps passé', 'temps.html', corpsTemps));
 
 // ---------- index.html ----------
 writeFileSync(join(SORTIE, 'index.html'), page('Accueil', 'index.html', `<h2 style="margin-top:8px">Répertoire interne</h2><p class="sous">${maj}. Gardé sur cet ordinateur, jamais publié. Pour le remettre à jour : node outils/repertoire.mjs</p>
 <div class="accueil"><a href="images.html"><b>Images et icônes</b><span>${nf(toutesImages.length)} images et ${ICONES.names.length} icônes, classées par parcours et module, avec l’exercice qui les utilise.</span></a><a href="activites.html"><b>Activités</b><span>${exercicesTous.length} activités en vitrine, avec leur vignette ; un clic pour les ouvrir.</span></a><a href="temps.html"><b>Temps passé</b><span>~ ${nf(heuresMesurees)} h mesurées, ${h(total)} au total estimé.</span></a></div>`));
 
-console.log(`Répertoire : ${toutesImages.length} images, ${ICONES.names.length} icônes, ${exercicesTous.length} activités, ${nf(heuresMesurees)} h mesurées, ${demandes} demandes, ${versions.length} versions, ${jours.size} jours → ${SORTIE}`);
+console.log(`Répertoire : ${toutesImages.length} images, ${ICONES.names.length} icônes, ${exercicesTous.length} activités, ${nf(heuresMesurees)} h mesurées, ${demandes} demandes, ${versions.length} versions, ${nbJours} jours → ${SORTIE}`);
