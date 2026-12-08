@@ -3,7 +3,8 @@
 //   index.html     accueil du répertoire
 //   images.html    toutes les images (illustrations, vignettes, fonds) et les icônes
 //   activites.html tous les exercices, en vitrine, avec leur vignette
-//   videos.html    toutes les vidéos (fiches video.json), par cours
+//   videos.html    toutes les vidéos et activités (fiches video.json / interactif.json), par cours
+//   audios.html    les audios à fournir : texte à copier, pastille verte (reçu) ou rouge (à fournir)
 //   temps.html     le temps passé : mesuré (versions + sessions) et estimé
 //
 //   node outils/repertoire.mjs
@@ -212,7 +213,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:92vw;max-height:92vh;box-
 dialog img{display:block;max-width:90vw;max-height:80vh}dialog p{margin:0;padding:10px 16px;font-size:13px;color:var(--gris)}
 `;
 const page = (titre, ici, corps, script = '') => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)} · Répertoire</title><style>${CSS}</style></head><body>
-<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['videos.html', 'Vidéos et interactifs'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
+<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['videos.html', 'Vidéos et interactifs'], ['audios.html', 'Audios à fournir'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
 <main>${corps}</main>${script ? `<script>${script}</script>` : ''}</body></html>`;
 const maj = `Mis à jour le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
@@ -333,8 +334,45 @@ for (const c of coursVideos) {
 }
 writeFileSync(join(SORTIE, 'videos.html'), page('Vidéos', 'videos.html', corpsVideos, scriptFiltre));
 
+// ---------- audios.html ----------
+// Tous les audios à fournir (vidéos et activités interactives), d'après les script-audio.md :
+// le texte à dire, prêt à copier, et une pastille verte (fichier reçu) ou rouge (à fournir).
+const audios = [];
+for (const v of videos) {
+  const dos = join(RACINE, v.dossier), md = join(dos, 'script-audio.md');
+  if (!existsSync(md)) continue;
+  const lignes = readFileSync(md, 'utf8').split(/\r?\n/).filter(l => /^\|/.test(l) && !/^\|\s*-/.test(l));
+  if (!lignes.length) continue;
+  const tete = lignes[0].split('|').slice(1, -1).map(x => x.trim().toLowerCase());
+  const iTexte = tete.findIndex(h => h.startsWith('texte à dire')), iFichier = tete.findIndex(h => h === 'fichier'), iEcran = tete.findIndex(h => h === 'écran' || h === 'scène');
+  const rangs = lignes.slice(1).map(l => l.split('|').slice(1, -1).map(x => x.trim()));
+  const net = t => t.replace(/\[[^\]]*\]\s*/g, '').replace(/\s+/g, ' ').trim();
+  if (iFichier >= 0) {
+    for (const r of rangs) audios.push({ quoi: v.titre, type: v.type || 'video', dossier: v.dossier, fichier: r[iFichier], ecran: r[iEcran] || '', texte: net(r[iTexte]) });
+  } else {
+    const fichier = (v.fichiers && v.fichiers.voix) || 'audio/voix.mp3';
+    audios.push({ quoi: v.titre, type: v.type || 'video', dossier: v.dossier, fichier, ecran: 'Toute la vidéo (' + rangs.length + ' scènes)', texte: rangs.map(r => net(r[iTexte])).join('\n\n') });
+  }
+}
+for (const a of audios) { a.recu = existsSync(join(RACINE, a.dossier, a.fichier)); a.mots = a.texte.split(/\s+/).filter(Boolean).length; }
+const nbRecus = audios.filter(a => a.recu).length;
+let corpsAudios = `<p class="sous">${maj}. La liste se refait avec node outils/repertoire.mjs : la pastille passe au vert dès que le fichier est déposé à l’emplacement indiqué.</p>
+<div class="tuiles"><div class="tuile fort"><b>${audios.length}</b><span>audios en tout</span></div><div class="tuile"><b style="color:#c2264f">${audios.length - nbRecus}</b><span>à fournir</span></div><div class="tuile"><b style="color:#0b8a7a">${nbRecus}</b><span>reçus</span></div></div>
+<div class="filtres"><button data-f="" class="ici">Tout</button><button data-f="afournir">À fournir</button><button data-f="recu">Reçus</button></div>`;
+audios.sort((a, b) => a.recu - b.recu);
+for (const [k, a] of audios.entries()) {
+  corpsAudios += `<section data-p="${a.recu ? 'recu' : 'afournir'}" class="audio"><div data-q="x">
+<div class="audio-tete"><span class="statut ${a.recu ? 'ok' : 'non'}">${a.recu ? 'Reçu' : 'À fournir'}</span><div><div class="audio-quoi">${a.type === 'interactif' ? 'Activité interactive' : 'Vidéo'} · ${esc(a.quoi)}</div><div class="audio-ou">${esc(a.ecran)} · ${a.mots} mots, environ ${Math.round(a.mots / 2.9)} s · à déposer ici : <code>${esc(a.dossier + '/' + a.fichier)}</code></div></div>
+<button class="copier" data-c="t${k}">Copier le texte</button></div>
+<div class="audio-texte" id="t${k}">${esc(a.texte).replace(/\n\n/g, '<br><br>')}</div></div></section>`;
+}
+const scriptAudios = scriptFiltre + `
+document.querySelectorAll('.copier').forEach(b => b.onclick = async () => { const t = document.getElementById(b.dataset.c).innerText; try { await navigator.clipboard.writeText(t); } catch (e) { const z = document.createElement('textarea'); z.value = t; document.body.appendChild(z); z.select(); document.execCommand('copy'); z.remove(); } const v = b.textContent; b.textContent = 'Copié !'; setTimeout(() => b.textContent = v, 1600); });`;
+const cssAudios = `<style>.audio{background:#fff;border-radius:18px;padding:22px 26px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,20,72,.07)}.audio-tete{display:flex;align-items:center;gap:18px}.audio-tete>div{flex:1}.statut{flex:none;padding:6px 16px;border-radius:999px;font-weight:800;font-size:13px;color:#fff}.statut.ok{background:#0b8a7a}.statut.non{background:#c2264f}.audio-quoi{font-weight:700;font-size:17px}.audio-ou{font-size:13px;color:var(--gris);margin-top:3px}.copier{border:0;cursor:pointer;background:var(--bleu);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px}.audio-texte{margin-top:14px;padding:16px 18px;background:var(--pale);border-radius:12px;font-size:15px;line-height:1.55}</style>`;
+writeFileSync(join(SORTIE, 'audios.html'), page('Audios à fournir', 'audios.html', cssAudios + corpsAudios, scriptAudios));
+
 // ---------- index.html ----------
 writeFileSync(join(SORTIE, 'index.html'), page('Accueil', 'index.html', `<h2 style="margin-top:8px">Répertoire interne</h2><p class="sous">${maj}. Gardé sur cet ordinateur, jamais publié. Pour le remettre à jour : node outils/repertoire.mjs</p>
-<div class="accueil"><a href="images.html"><b>Images et icônes</b><span>${nf(toutesImages.length)} images et ${ICONES.names.length} icônes, classées par parcours et module, avec l’exercice qui les utilise.</span></a><a href="activites.html"><b>Activités</b><span>${exercicesTous.length} activités en vitrine, avec leur vignette ; un clic pour les ouvrir.</span></a><a href="videos.html"><b>Vidéos et interactifs</b><span>${videos.length} vidéo${videos.length > 1 ? 's' : ''}, rangées par cours, avec état, versions, voix, script et journal.</span></a><a href="temps.html"><b>Temps passé</b><span>~ ${nf(heuresMesurees)} h mesurées, ${h(total)} au total estimé.</span></a></div>`));
+<div class="accueil"><a href="images.html"><b>Images et icônes</b><span>${nf(toutesImages.length)} images et ${ICONES.names.length} icônes, classées par parcours et module, avec l’exercice qui les utilise.</span></a><a href="activites.html"><b>Activités</b><span>${exercicesTous.length} activités en vitrine, avec leur vignette ; un clic pour les ouvrir.</span></a><a href="audios.html"><b>Audios à fournir</b><span>${audios.length - nbRecus} à fournir, ${nbRecus} reçu${nbRecus > 1 ? 's' : ''} : le texte de chaque audio, prêt à copier.</span></a><a href="videos.html"><b>Vidéos et interactifs</b><span>${videos.length} vidéo${videos.length > 1 ? 's' : ''}, rangées par cours, avec état, versions, voix, script et journal.</span></a><a href="temps.html"><b>Temps passé</b><span>~ ${nf(heuresMesurees)} h mesurées, ${h(total)} au total estimé.</span></a></div>`));
 
 console.log(`Répertoire : ${toutesImages.length} images, ${ICONES.names.length} icônes, ${exercicesTous.length} activités, ${nf(heuresMesurees)} h mesurées, ${demandes} demandes, ${versions.length} versions, ${nbJours} jours → ${SORTIE}`);
