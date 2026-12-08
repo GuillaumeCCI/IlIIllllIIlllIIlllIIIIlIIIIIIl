@@ -3,6 +3,7 @@
 //   index.html     accueil du répertoire
 //   images.html    toutes les images (illustrations, vignettes, fonds) et les icônes
 //   activites.html tous les exercices, en vitrine, avec leur vignette
+//   videos.html    toutes les vidéos (fiches video.json), par cours
 //   temps.html     le temps passé : mesuré (versions + sessions) et estimé
 //
 //   node outils/repertoire.mjs
@@ -210,7 +211,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:92vw;max-height:92vh;box-
 dialog img{display:block;max-width:90vw;max-height:80vh}dialog p{margin:0;padding:10px 16px;font-size:13px;color:var(--gris)}
 `;
 const page = (titre, ici, corps, script = '') => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)} · Répertoire</title><style>${CSS}</style></head><body>
-<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
+<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['videos.html', 'Vidéos'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
 <main>${corps}</main>${script ? `<script>${script}</script>` : ''}</body></html>`;
 const maj = `Mis à jour le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
@@ -285,8 +286,44 @@ ${postes.map(([p, t, k, v, d]) => `<tr><td class="poste">${esc(p)}<br><span clas
 <p class="note">Ensemble des travaux depuis le début du chantier (30 septembre) : Techniques de vente, Découverte client, Management inclusif, moteur commun, outils SCORM et autres pages. Les chiffres du 30 septembre au 16 octobre viennent de l’ancien répertoire. Les sessions de travail ne sont gardées qu’un mois environ : du 17 octobre au ${fmt(new Date(premiereSession - 86400000))}, seules les versions enregistrées servent à la mesure et les demandes de cette période ne sont pas comptées ; le temps et les demandes sont donc sous-estimés. Les illustrations comptées sont celles présentes aujourd’hui dans les modules (${nf(illustrations)}, contre ${ANCIEN.illustrations} au 16 octobre).</p>`;
 writeFileSync(join(SORTIE, 'temps.html'), page('Temps passé', 'temps.html', corpsTemps));
 
+// ---------- videos.html ----------
+// Chaque vidéo porte sa fiche video.json dans son dossier ; l'inventaire se
+// fabrique à partir de toutes les fiches trouvées dans le dépôt.
+const videos = fichiers(RACINE, p => basename(p) === 'video.json' && !/node_modules|repertoire[\\/]/.test(p))
+  .map(p => { try { return { ...JSON.parse(readFileSync(p, 'utf8')), dossier: relative(RACINE, dirname(p)).replace(/\\/g, '/') }; } catch { return null; } })
+  .filter(Boolean)
+  .sort((a, b) => (a.parcours + a.cours + a.titre).localeCompare(b.parcours + b.cours + b.titre, 'fr'));
+const coursVideos = [...new Set(videos.map(v => v.cours))];
+const fdate = s => s ? new Date(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+let corpsVideos = `<p class="sous">${maj}. Une vidéo = un dossier avec sa fiche video.json ; cette page se refait avec node outils/repertoire.mjs.</p>
+<div class="tuiles"><div class="tuile fort"><b>${videos.length}</b><span>vidéo${videos.length > 1 ? 's' : ''}</span></div><div class="tuile"><b>${coursVideos.length}</b><span>cours</span></div><div class="tuile"><b>${videos.filter(v => v.voix).length}</b><span>avec voix</span></div><div class="tuile"><b>${videos.filter(v => /valid/i.test(v.etat)).length}</b><span>validées</span></div></div>
+<div class="filtres"><input type="search" id="q" placeholder="Chercher une vidéo…"><button data-f="" class="ici">Tout</button>${coursVideos.map(c => `<button data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+for (const c of coursVideos) {
+  const vs = videos.filter(v => v.cours === c);
+  corpsVideos += `<section data-p="${esc(c)}"><h2>${esc(c)}</h2><p class="sous">${esc(vs[0].parcours)} · ${vs.length} vidéo${vs.length > 1 ? 's' : ''}</p>`;
+  for (const v of vs) {
+    const base = `../${v.dossier}/`, f = v.fichiers || {};
+    const lien = (k, t) => f[k] ? `<a href="${url(base + f[k])}" target="_blank">${t}</a>` : '';
+    corpsVideos += `<div class="vitrine" style="grid-template-columns:minmax(250px,320px) 1fr;margin-bottom:22px" data-q="${esc((v.titre + ' ' + c + ' ' + v.etat).toLowerCase())}">
+<a class="ex" style="align-self:start" href="${url(base + (f.video || 'index.html'))}" target="_blank"><div class="vg" style="${f.vignette ? `background-image:url('${url(base + f.vignette)}')` : ''}"></div><div class="c"><div class="id">${esc(v.etat)}</div><div class="t">${esc(v.titre)}</div><div class="m">${esc(v.duree || '')}${v.scenes ? ' · ' + v.scenes + ' scènes' : ''}</div></div></a>
+<table><tbody>
+<tr><td class="poste">État</td><td>${esc(v.etat)}${v.etat_detail ? ' : ' + esc(v.etat_detail) : ''}</td></tr>
+<tr><td class="poste">Dossier</td><td><code>${esc(v.dossier)}/</code></td></tr>
+<tr><td class="poste">Créée · mise à jour</td><td>${fdate(v.creee_le)} · ${fdate(v.maj_le)}</td></tr>
+<tr><td class="poste">Source</td><td>${esc(v.source || '')}</td></tr>
+<tr><td class="poste">Voix</td><td>${esc(v.voix || 'Sans voix')}</td></tr>
+<tr><td class="poste">Fichiers</td><td>${[lien('video', 'Vidéo'), lien('script_lisible', 'Script audio'), lien('voix', 'Voix (mp3)'), ...(f.anciennes_versions || []).map(a => `<a href="${url(base + a)}" target="_blank">${esc(a)}</a>`)].filter(Boolean).join(' · ')}</td></tr>
+<tr><td class="poste">Versions</td><td>${(v.versions || []).map(x => `<b>${esc(x.nom)}</b> (${fdate(x.date)}) : ${esc(x.avis)}`).join('<br>')}</td></tr>
+<tr><td class="poste">Reste à faire</td><td>${(v.reste_a_faire || []).map(esc).join('<br>') || 'Rien'}</td></tr>
+<tr><td class="poste">Journal</td><td>${(v.journal || []).map(j => `${fdate(j.date)} · ${esc(j.quoi)}`).join('<br>')}</td></tr>
+</tbody></table></div>`;
+  }
+  corpsVideos += `</section>`;
+}
+writeFileSync(join(SORTIE, 'videos.html'), page('Vidéos', 'videos.html', corpsVideos, scriptFiltre));
+
 // ---------- index.html ----------
 writeFileSync(join(SORTIE, 'index.html'), page('Accueil', 'index.html', `<h2 style="margin-top:8px">Répertoire interne</h2><p class="sous">${maj}. Gardé sur cet ordinateur, jamais publié. Pour le remettre à jour : node outils/repertoire.mjs</p>
-<div class="accueil"><a href="images.html"><b>Images et icônes</b><span>${nf(toutesImages.length)} images et ${ICONES.names.length} icônes, classées par parcours et module, avec l’exercice qui les utilise.</span></a><a href="activites.html"><b>Activités</b><span>${exercicesTous.length} activités en vitrine, avec leur vignette ; un clic pour les ouvrir.</span></a><a href="temps.html"><b>Temps passé</b><span>~ ${nf(heuresMesurees)} h mesurées, ${h(total)} au total estimé.</span></a></div>`));
+<div class="accueil"><a href="images.html"><b>Images et icônes</b><span>${nf(toutesImages.length)} images et ${ICONES.names.length} icônes, classées par parcours et module, avec l’exercice qui les utilise.</span></a><a href="activites.html"><b>Activités</b><span>${exercicesTous.length} activités en vitrine, avec leur vignette ; un clic pour les ouvrir.</span></a><a href="videos.html"><b>Vidéos</b><span>${videos.length} vidéo${videos.length > 1 ? 's' : ''}, rangées par cours, avec état, versions, voix, script et journal.</span></a><a href="temps.html"><b>Temps passé</b><span>~ ${nf(heuresMesurees)} h mesurées, ${h(total)} au total estimé.</span></a></div>`));
 
 console.log(`Répertoire : ${toutesImages.length} images, ${ICONES.names.length} icônes, ${exercicesTous.length} activités, ${nf(heuresMesurees)} h mesurées, ${demandes} demandes, ${versions.length} versions, ${nbJours} jours → ${SORTIE}`);
