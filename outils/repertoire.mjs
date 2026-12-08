@@ -189,6 +189,7 @@ p.sous{color:var(--gris);margin:0 0 18px}
 .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .icone{background:#fff;border-radius:12px;padding:16px 8px 10px;text-align:center;font-size:12.5px;color:var(--gris)}
 .icone svg{color:var(--bleu);display:block;margin:0 auto 8px}
+.tete{float:right;width:84px;height:84px;border-radius:50%;background-color:#fff;background-repeat:no-repeat;border:1px solid #dfe3f0;box-shadow:0 2px 8px rgba(16,20,72,.12);margin:0 0 6px 8px}
 .vitrine{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .ex{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(16,20,72,.07);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .ex:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,20,72,.13)}
@@ -223,7 +224,7 @@ const carteImage = (img, base) => {
 };
 let corpsImages = `<p class="sous">${maj}. Cliquez sur une image pour l’agrandir.</p>
 <div class="tuiles"><div class="tuile fort"><b>${nf(toutesImages.length)}</b><span>images dans les modules</span></div><div class="tuile"><b>${nf(illustrations)}</b><span>illustrations (vignettes, scènes, visages, cartes)</span></div><div class="tuile"><b>${nf(fonds)}</b><span>fonds et décors</span></div><div class="tuile"><b>${ICONES.names.length}</b><span>icônes du moteur</span></div></div>
-<div class="filtres"><input type="search" id="q" placeholder="Chercher une image (nom, exercice, dossier)…"><button data-f="" class="ici">Tout</button>${PARCOURS.map(p => `<button data-f="${esc(p.nom)}">${esc(p.nom)}</button>`).join('')}<button data-f="moteur">Moteur commun</button><button data-f="icones">Icônes</button></div>`;
+<div class="filtres"><input type="search" id="q" placeholder="Chercher une image (nom, exercice, dossier)…"><button data-f="" class="ici">Tout</button>${PARCOURS.map(p => `<button data-f="${esc(p.nom)}">${esc(p.nom)}</button>`).join('')}<button data-f="personnages">Personnages</button><button data-f="moteur">Moteur commun</button><button data-f="icones">Icônes</button></div>`;
 for (const m of modules) {
   const base = `../${m.dossier}/${m.module}/`;
   const groupes = {};
@@ -231,6 +232,16 @@ for (const m of modules) {
   corpsImages += `<section data-p="${esc(m.parcours)}"><h2>${esc(m.parcours)} · ${esc(m.module)}</h2><p class="sous">${esc(m.titre)} · ${m.images.length} images</p>`;
   for (const g of ['Vignettes d’accueil', 'Illustrations', 'Personnages', 'Fonds']) if (groupes[g]) corpsImages += `<h3>${g} (${groupes[g].length})</h3><div class="grille">${groupes[g].map(i => carteImage(i, base)).join('')}</div>`;
   corpsImages += `</section>`;
+}
+// Banque de personnages (planches fournies par l'utilisateur, détourées) : management-inclusif/personnages/personnages.json
+const BANQUE = join(RACINE, 'management-inclusif', 'personnages', 'personnages.json');
+if (existsSync(BANQUE)) {
+  const b = JSON.parse(readFileSync(BANQUE, 'utf8'));
+  const base = '../management-inclusif/personnages/';
+  const tete = p => { const [w, hh] = p.taille, [x, y] = p.tete, r = 62, k = 84 / (2 * r); return `<span class="tete" style="background-image:url('${url(base + p.fichier)}');background-size:${w * k}px ${hh * k}px;background-position:${-(x - r) * k}px ${-(y - r) * k}px"></span>`; };
+  corpsImages += `<section data-p="personnages"><h2>Banque de personnages</h2><p class="sous">${esc(b.titre)} · ${b.personnages.length} personnages détourés · tête en cercle blanc telle qu’elle apparaîtra · catalogue : management-inclusif/personnages/personnages.json</p>
+<h3>Planches d’origine (${b.planches.filter(p => p.fichier).length})</h3><div class="grille">${b.planches.filter(p => p.fichier).map(p => `<div class="img" data-q="${esc(p.titre.toLowerCase())}"><a class="vue" href="${url(base + p.fichier)}" style="background-image:url('${url(base + p.fichier)}')" data-src="${url(base + p.fichier)}"></a><div class="txt"><div class="nom">${esc(p.titre)}</div><div class="use">${esc(p.fichier)}</div></div></div>`).join('')}</div>
+<h3>Personnages (${b.personnages.length})</h3><div class="grille">${b.personnages.map(p => `<div class="img" data-q="${esc((p.fichier + ' ' + p.description + ' ' + p.usages).toLowerCase())}"><a class="vue" href="${url(base + p.fichier)}" style="background-image:url('${url(base + p.fichier)}');background-size:contain" data-src="${url(base + p.fichier)}"></a><div class="txt">${tete(p)}<div class="nom">${esc(p.fichier.replace('.png', ''))}</div><div class="use">${esc(p.description)}</div><div class="use">Pour : ${esc(p.usages)}</div>${p.utilise_dans ? `<div class="use">Utilisé dans : ${esc(p.utilise_dans.join(', '))}</div>` : ''}</div></div>`).join('')}</div></section>`;
 }
 corpsImages += `<section data-p="moteur"><h2>Moteur commun</h2><p class="sous">Images partagées par tous les modules · ${moteurImages.length} images</p><div class="grille">${moteurImages.map(i => carteImage(i, '../moteur/')).join('')}</div></section>`;
 corpsImages += `<section data-p="icones"><h2>Icônes</h2><p class="sous">Les ${ICONES.names.length} icônes tracées du moteur (moteur/js/icons.js), à appeler par leur nom : icon('nom').</p><div class="icones">${ICONES.names.map(n => `<div class="icone" data-q="${esc(n.toLowerCase())}">${ICONES.icon(n, { size: 30 })}${esc(n)}</div>`).join('')}</div></section>
