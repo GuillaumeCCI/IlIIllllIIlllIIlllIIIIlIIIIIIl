@@ -125,7 +125,7 @@
       const same = lines.filter(l => l.nom === title || l.nom.startsWith(`${title} :`));
       if (!same.length) return '<span class="an-seen is-none">L’outil ne sait pas le repérer : à juger vous-même</span>';
       // Tout repéré : oui ; rien du tout : non ; entre les deux : en partie.
-      if (same.every(l => l.kind === 'ok')) return '<span class="an-seen is-ok">✓ Oui</span>';
+      if (same.every(l => l.kind === 'ok')) return '<span class="an-seen is-ok"><svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg> Oui</span>';
       if (same.every(l => l.kind === 'miss')) return '<span class="an-seen is-miss">○ Non</span>';
       return '<span class="an-seen is-part">◐ En partie</span>';
     };

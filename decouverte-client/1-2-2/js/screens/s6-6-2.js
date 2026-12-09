@@ -561,7 +561,7 @@
       const p = parts(m);
       return `<div class="h6-path-row is-one">
           <p class="h6-path-n">${esc(m.label)}</p>
-          <div class="h6-path-you"><p class="h6-pick ${ok ? 'is-ok' : 'is-mid'}"><span aria-hidden="true">${ok ? '✓' : '–'}</span><span><b>${esc(who)} demande :</b><span class="h6-pick-q">${q(m.q)}</span></span></p>
+          <div class="h6-path-you"><p class="h6-pick ${ok ? 'is-ok' : 'is-mid'}"><span aria-hidden="true">${ok ? '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>' : '–'}</span><span><b>${esc(who)} demande :</b><span class="h6-pick-q">${q(m.q)}</span></span></p>
             <p class="h6-verdict ${ok ? 'is-ok' : 'is-mid'}">${ok ? 'Bien vu du premier coup.' : 'Pas du premier coup.'}</p>
             ${ok ? '' : `<p class="h6-better-line">Il fallait y voir <b>${esc(lower(p.type))}</b> : ${esc(p.why)}</p>`}</div>
         </div>`;

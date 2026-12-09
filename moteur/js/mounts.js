@@ -1385,7 +1385,7 @@
           // La réplique du client : une citation, ou la phrase posée sur une image.
           const said = [].concat(c.scene || []).map(b => (b.quote ? b : b.say ? { quote: b.say, speaker: b.sayLabel } : null)).find(Boolean);
           const person = [].concat(c.scene || []).find(b => b.person);
-          const MARK = { ok: '✓', part: '◐', miss: '○', warn: '!' };
+          const MARK = { ok: '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>', part: '◐', miss: '○', warn: '!' };
           const row = f => {
             if (f.type === 'choice') {
               const accepted = [].concat(f.answer || []);

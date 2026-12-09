@@ -201,7 +201,7 @@
 
   /* La justification : la réponse (mots repérés surlignés) et son score,
    * puis ce qu'on attendait, en pastilles (le conseil en info-bulle). */
-  const MARK = { ok: '✓', part: '◐', miss: '○', warn: '!' };
+  const MARK = { ok: '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>', part: '◐', miss: '○', warn: '!' };
   function justification() {
     const text = ex.value('why');
     const scored = ouvert && ouvert.result('s5-5.1');
@@ -209,7 +209,7 @@
     const wanted = bloc ? bloc.lines.filter(l => l.kind !== 'warn') : [];
     const found = wanted.filter(l => l.kind === 'ok').length;
     const chips = bloc ? `<p class="a4-expect-title">Ce qu’une bonne justification contient <span>· ${found} sur ${wanted.length} dans la vôtre</span></p>
-      <p class="a4-expect-help"><b>✓</b> présent dans votre réponse · <b>○</b> manquant, survolez-le pour un conseil</p><ul class="a4-expect">${bloc.lines.map(item => {
+      <p class="a4-expect-help"><b><svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg></b> présent dans votre réponse · <b>○</b> manquant, survolez-le pour un conseil</p><ul class="a4-expect">${bloc.lines.map(item => {
       const tip = item.kind === 'warn' ? `Repéré : ${(item.found || []).map(w => `« ${w} »`).join(', ')}. ${item.conseil || ''}` : item.kind === 'ok' ? '' : (item.conseil || '');
       return `<li class="is-${item.kind}" ${tip ? `tabindex="0" data-tip="${esc(tip)}"` : ''}><span aria-hidden="true">${MARK[item.kind] || ''}</span>${esc(item.nom)}</li>`;
     }).join('')}</ul>` : '';

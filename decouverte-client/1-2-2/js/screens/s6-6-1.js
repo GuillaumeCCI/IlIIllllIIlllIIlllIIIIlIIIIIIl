@@ -466,7 +466,7 @@
       const verdict = ok ? 'Absolument : c’est la meilleure question.' : c.points < 0 ? 'Réponse à éviter.' : 'Pas tout à fait…';
       return `<div class="h6-path-row is-one">
           <p class="h6-path-n">Étape ${k + 1}</p>
-          <div class="h6-path-you"><p class="h6-pick ${tone}"><span aria-hidden="true">${ok ? '✓' : c.points < 0 ? '<svg class="croix" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="display:inline-block; vertical-align:-.14em"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>' : '–'}</span><span><b>${esc(c.intent || '')}</b><span class="h6-pick-q">${q(c.text || '')}</span></span></p>
+          <div class="h6-path-you"><p class="h6-pick ${tone}"><span aria-hidden="true">${ok ? '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>' : c.points < 0 ? '<svg class="croix" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="display:inline-block; vertical-align:-.14em"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>' : '–'}</span><span><b>${esc(c.intent || '')}</b><span class="h6-pick-q">${q(c.text || '')}</span></span></p>
             <p class="h6-verdict ${tone}">${verdict}<span>${c.points > 0 ? '+2' : c.points < 0 ? '−2' : '0'} sur la jauge</span></p>
             ${ok ? '' : `<p class="h6-better-line">Il valait mieux <b>${esc(lower(s.choices[s.best].intent))}</b> : ${q(s.choices[s.best].text)}</p>`}</div>
         </div>`;

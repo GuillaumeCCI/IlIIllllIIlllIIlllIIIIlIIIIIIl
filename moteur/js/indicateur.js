@@ -381,7 +381,7 @@
     return html + esc(text.slice(at));
   }
 
-  const SYMBOL = { ok: '✓', part: '◐', miss: '○', warn: '!' };
+  const SYMBOL = { ok: '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>', part: '◐', miss: '○', warn: '!' };
   function detailOf(item) {
     let detail = '';
     if (item.sentences !== undefined) {
@@ -418,7 +418,7 @@
   const oldHead = result => `<div class="ana-head">
         <p class="ana-points"><strong>${number(result.points)}</strong><span>/ ${result.total} points</span></p>
         <p class="ana-note">Un score estimatif, calculé automatiquement : il repère des mots et des tournures. Une réponse juste dite autrement peut être sous-estimée. Comparez aussi avec la réponse possible.</p>
-        <p class="ana-legend"><span><span class="ana-symbol is-ok" aria-hidden="true">✓</span>Présent dans votre réponse</span><span><span class="ana-symbol is-miss" aria-hidden="true">○</span>Attendu, pas encore là</span><span><span class="ana-symbol is-warn" aria-hidden="true">!</span>À éviter</span></p>
+        <p class="ana-legend"><span><span class="ana-symbol is-ok" aria-hidden="true"><svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg></span>Présent dans votre réponse</span><span><span class="ana-symbol is-miss" aria-hidden="true">○</span>Attendu, pas encore là</span><span><span class="ana-symbol is-warn" aria-hidden="true">!</span>À éviter</span></p>
       </div>`;
 
   // Le détail d'un bloc : les coches, puis le texte surligné. Un écran qui

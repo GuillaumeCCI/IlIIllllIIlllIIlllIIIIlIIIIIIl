@@ -44,7 +44,7 @@
       var box = document.getElementById(id); if (!box) return;
       var btn = box.querySelector('button'), msg = box.querySelector('.mc-msg');
       function done() {
-        btn.disabled = true; btn.textContent = '✔ Terminé'; btn.className = 'btn mc-done';
+        btn.disabled = true; btn.innerHTML = '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg> Terminé'; btn.className = 'btn mc-done';
         msg.textContent = 'Cette activité est marquée comme terminée.';
       }
       if (!S.init()) { msg.textContent = 'Connexion à la plateforme indisponible : l’achèvement ne peut pas être enregistré.'; btn.disabled = true; return; }

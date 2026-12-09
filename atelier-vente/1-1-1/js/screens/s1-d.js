@@ -80,7 +80,7 @@
       const lines = where(fonction);
       const found = lines.length > 0;
       const said = found ? `dans votre phrase ${lines.join(' et ')}` : 'absente de votre ouverture';
-      return `<li class="${found ? 'is-ok' : 'is-miss'}"><span class="d-mark" aria-hidden="true">${found ? '✓' : '○'}</span><div><p><strong>${esc(plain(fonction))}</strong> · ${said}</p><p class="d-help">${esc(correction.guidance[fonction] || '')}</p></div></li>`;
+      return `<li class="${found ? 'is-ok' : 'is-miss'}"><span class="d-mark" aria-hidden="true">${found ? '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>' : '○'}</span><div><p><strong>${esc(plain(fonction))}</strong> · ${said}</p><p class="d-help">${esc(correction.guidance[fonction] || '')}</p></div></li>`;
     }).join('')}</ul>`;
   }
 

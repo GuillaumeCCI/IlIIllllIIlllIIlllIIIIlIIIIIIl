@@ -528,7 +528,7 @@ blockquote.is-typing .a4-tw.is-on:has(+ .a4-tw:not(.is-on)) { box-shadow: 2px 0 
 @media (max-width: 960px) { .a4-review-grid { grid-template-columns: 1fr; } }
 
 /* A4, corrigé : chaque critère en ligne, « Vous » et « Attendu » côte à
-   côte, puis la marque (✓ même note, ±1 accepté, ✗ deux points). */
+   côte, puis la marque (<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg> même note, ±1 accepté, ✗ deux points). */
 .a4-review-totals { display: flex; align-items: baseline; gap: 10px; margin-left: auto; color: var(--muted); font-size: .8rem; }
 .a4-review-totals b { color: var(--tone); font-size: 1.2rem; font-weight: 800; margin-left: 3px; }
 .a4-review-totals b.is-ref { color: var(--navy); }
@@ -1212,7 +1212,7 @@ body[data-exercise="s4-4-2"] #main .k-matrix:not(.is-review) .k-box-input:checke
 #main .deck-recap.has-columns .deck-review-yours > .icon { display: none; }
 #main .deck-recap.has-columns .is-ok .deck-review-expected { display: none; }
 #main .deck-recap.has-columns .is-ok .deck-recap-zone.is-yours { background: #e3f4ea; color: #1d6b43; }
-#main .deck-recap.has-columns .is-ok .deck-review-yours::after { content: '✓ juste'; margin-left: 4px; color: #1d6b43; font-weight: 700; font-size: .85rem; }
+#main .deck-recap.has-columns .is-ok .deck-review-yours::after { content: '· juste'; margin-left: 4px; color: #1d6b43; font-weight: 700; font-size: .85rem; }
 @media (max-width: 560px) { #main .deck-recap.has-columns .deck-review-expected { grid-column: 2 / 4; grid-row: 3; margin-left: 0; } #main .deck-recap.has-columns .deck-recap-text small { grid-row: 4; } }
 
 /* 1-2-2, 6.1 : l'entretien dont vous êtes le héros. */

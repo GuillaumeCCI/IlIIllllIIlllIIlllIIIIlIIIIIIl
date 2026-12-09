@@ -194,7 +194,7 @@
   /* Une réponse au corrigé : la réplique du client, votre réponse (mots
    * repérés surlignés) et son score, ce qu'une bonne réponse contient (en
    * pastilles, le conseil en info-bulle), puis la réponse possible. */
-  const MARK = { ok: '✓', part: '◐', miss: '○', warn: '!' };
+  const MARK = { ok: '<svg class=coche viewBox=0,0,24,24 width=1em height=1em aria-hidden=true style=display:inline-block;vertical-align:-.14em><path d=M5,12.5l4.6,4.6L19,7.5 fill=none stroke=currentColor stroke-width=3.2 stroke-linecap=round stroke-linejoin=round /></svg>', part: '◐', miss: '○', warn: '!' };
   function answerReview(f, k) {
     const text = answer(k);
     const bloc = ouvert && ouvert.blocOf(KEY, k - 1);

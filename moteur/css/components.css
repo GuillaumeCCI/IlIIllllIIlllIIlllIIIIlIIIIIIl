@@ -39,7 +39,7 @@
 .case-tab.active .case-number { background: #ffffff33; color: #fff; }
 .case-tab.is-done:not(.active) { border-color: #b6d9d0; background: #f4fbf8; }
 .case-tab.is-done:not(.active) .case-number { color: #26766c; background: #ddf1ea; font-size: 0; }
-.case-tab.is-done:not(.active) .case-number::after { content: '\2713'; font-size: .8rem; }
+.case-tab.is-done:not(.active) .case-number::after { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='15' height='15'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.5' fill='none' stroke='%2326766c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); font-size: .8rem; line-height: 0; }
 .case-position { flex-basis: 100%; text-align: right; font-size: .8rem; color: var(--muted); margin: 0; }
 
 /* ── Pastilles de progression ─────────────────────────────────────────── */
