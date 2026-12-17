@@ -178,7 +178,9 @@ const PERSOS = {
   femme: { nom: 'La femme aux cheveux longs', yG: [0, 0], yD: [0, 0], b: [0, 0], mil: 381, levre: '#a34337',
     sc: '#751f20', sw: 3, sG: 'M351 156Q361 152 368 156', sD: 'M389 158Q402 153 412 157' },
   homme: { nom: 'L’homme aux tempes grisonnantes', yG: [3, 0], yD: [5, -0.1], b: [1, 1.5], mil: 384, levre: '#712f2b',
-    sc: '#482426', sw: 3.8, sG: 'M352 155Q358 151 373 155', sD: 'M395 157Q409 152 415 158' }
+    sc: '#482426', sw: 3.8, sG: 'M352 155Q358 151 373 155', sD: 'M395 157Q409 152 415 158' },
+  'femme-ocre': { nom: 'La femme aux cheveux argentés (gilet ocre)', yG: [-6, 13], yD: [-4, 12.4], b: [-5, 10], mil: 375.5, vb: '290 96 176 176', levre: '#984034',
+    sc: '#755052', sw: 3.3, sG: 'M344 167Q352 161 362 165', sD: 'M387 165Q398 161 406 167' }
 };
 const scene = document.getElementById('scene');
 let PERSO, vue, bVue, regards = [], paupieres = [], sg, sd;
@@ -186,7 +188,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>.ap-regard,.ap-sg,.ap-sd{t
 function monter(id) {
   PERSO = PERSOS[id]; const P = PERSO;
   const s = document.getElementById('modele-' + id).cloneNode(true);
-  s.removeAttribute('id'); s.style.display = 'block'; s.setAttribute('viewBox', '296 78 176 176');
+  s.removeAttribute('id'); s.style.display = 'block'; s.setAttribute('viewBox', P.vb || '296 78 176 176');
   const fond = s.querySelector('#arriere-plan'); if (fond) fond.setAttribute('display', 'none');
   const suf = '-' + Math.random().toString(36).slice(2, 7);
   s.querySelectorAll('[id]').forEach(n => n.id = n.id + suf);
