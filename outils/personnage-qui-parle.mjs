@@ -3,7 +3,8 @@
 // Lit tous les script-audio.md (comme l'onglet « Audios à fournir » du répertoire), garde les audios déjà reçus,
 // et les intègre à la page (en base64, pour qu'elle marche en double-clic, sans serveur).
 // Modèle de la page : outils/personnage-qui-parle/modele.html ; le personnage et ses expressions :
-// outils/personnage-qui-parle/expressions-personnage.html (la planche d'expressions).
+// outils/personnage-qui-parle/expressions-personnage.html (la planche d'expressions, d'où viennent les bouches, yeux et sourcils) ;
+// les personnages : outils/personnage-qui-parle/personnages/*.svg (réglages dans PERSOS du modèle).
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +38,9 @@ catalogue.sort((a, b) => (a.cours + a.quoi).localeCompare(b.cours + b.quoi, 'fr'
 
 // le personnage (SVG) et ses pièces (bouches, yeux, sourcils), pris dans la planche d'expressions
 const E = readFileSync(join(ICI, 'personnage-qui-parle', 'expressions-personnage.html'), 'utf8');
-let modeleSvg = E.slice(E.indexOf('<svg id="modele"')); modeleSvg = modeleSvg.slice(0, modeleSvg.indexOf('</svg>') + 6);
+// les personnages : un SVG par personnage dans outils/personnage-qui-parle/personnages/ (emplacements #yeux, #sourcils, #bouche)
+const DOS_P = join(ICI, 'personnage-qui-parle', 'personnages');
+const modeleSvg = readdirSync(DOS_P).filter(n => n.endsWith('.svg')).map(n => readFileSync(join(DOS_P, n), 'utf8')).join('\n');
 const pieces = E.slice(E.indexOf('// ---------- Les pièces du visage'), E.indexOf('const PAROLE'));
 const page = readFileSync(join(ICI, 'personnage-qui-parle', 'modele.html'), 'utf8')
   .replace('@@MODELE@@', () => modeleSvg).replace('@@PIECES@@', () => pieces).replace('@@CATALOGUE@@', () => JSON.stringify(catalogue));

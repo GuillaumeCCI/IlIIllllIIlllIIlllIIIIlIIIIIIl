@@ -36,8 +36,8 @@ canvas{display:block;width:100%;height:70px;margin-top:14px;background:#fff;bord
 <body>
 <main>
 <h1>Le personnage qui parle</h1>
-<p class="intro">Choisissez un audio du cours : son texte vient du script audio. La bouche suit le son et le texte ; les yeux et les sourcils ne bougent que sur les <b>mots clés</b> (soulignés), proposés automatiquement. <b>Cliquez sur un mot</b> pour en faire un mot clé ou changer son expression (un clic de plus passe à la suivante, jusqu’à « aucune ») : vos choix sont gardés pour cet audio.</p>
-<div class="choix"><select id="audios"></select><button class="bt2" id="auto">Revenir aux mots clés proposés</button><button class="bt2" id="copier">Copier la liste des mots clés</button></div>
+<p class="intro">Choisissez un personnage et un audio du cours : son texte vient du script audio. La bouche suit le son et le texte ; les yeux et les sourcils ne bougent que sur les <b>mots clés</b> (soulignés), proposés automatiquement. <b>Cliquez sur un mot</b> pour en faire un mot clé ou changer son expression (un clic de plus passe à la suivante, jusqu’à « aucune ») : vos choix sont gardés pour cet audio.</p>
+<div class="choix"><select id="perso"></select><select id="audios"></select><button class="bt2" id="auto">Revenir aux mots clés proposés</button><button class="bt2" id="copier">Copier la liste des mots clés</button></div>
 <div class="zone">
 <div class="scene" id="scene"></div>
 <div class="droite">
@@ -171,18 +171,43 @@ async function analyser() {
 }
 
 // 4) La lecture : à chaque image, la bouche = le visème du moment, adouci par l'énergie
+// ---------- LES PERSONNAGES ----------
+// Chaque personnage = un dessin SVG avec trois emplacements vides (#yeux, #sourcils, #bouche) et ses réglages :
+// où sont ses yeux, ses sourcils et sa bouche par rapport aux pièces dessinées (faites pour la femme), et ses couleurs.
+const PERSOS = {
+  femme: { nom: 'La femme aux cheveux longs', yG: [0, 0], yD: [0, 0], b: [0, 0], mil: 381, levre: '#a34337',
+    sc: '#751f20', sw: 3, sG: 'M351 156Q361 152 368 156', sD: 'M389 158Q402 153 412 157' },
+  homme: { nom: 'L’homme aux tempes grisonnantes', yG: [3, 0], yD: [5, -0.1], b: [1, 1.5], mil: 384, levre: '#712f2b',
+    sc: '#482426', sw: 3.8, sG: 'M352 155Q358 151 373 155', sD: 'M395 157Q409 152 415 158' }
+};
 const scene = document.getElementById('scene');
-const vue = dessin({ b: 'fermee' }, false); scene.appendChild(vue);
-
-const bVue = vue.querySelector('[id^="bouche"]'), yVue = vue.querySelector('[id^="yeux"]'), sVue = vue.querySelector('[id^="sourcils"]');
-yVue.innerHTML = '<g class="ap-regard"><g class="ap-cligne">' + YEUX.ouverts + '</g></g>';
-sVue.innerHTML = '<g class="ap-sg"><path fill="none" stroke="#751f20" stroke-width="3" d="M351 156Q361 152 368 156"/></g><g class="ap-sd"><path fill="none" stroke="#751f20" stroke-width="3" d="M389 158Q402 153 412 157"/></g>';
-document.head.insertAdjacentHTML('beforeend', '<style>.ap-regard,.ap-sg,.ap-sd{transition:none}.ap-tete{transform-box:view-box;transform-origin:382px 268px;transition:none}.ap-cligne{transform-box:fill-box;transform-origin:center;transition:none}.ap-sg,.ap-sd{transform-box:fill-box;transform-origin:center}</style>');
-const paupiere = vue.querySelector('.ap-cligne'), sg = vue.querySelector('.ap-sg'), sd = vue.querySelector('.ap-sd'), regard = vue.querySelector('.ap-regard');
-(function cligner() { setTimeout(() => { paupiere.style.transform = 'scaleY(.08)'; setTimeout(() => { paupiere.style.transform = ''; cligner(); }, 120); }, 2200 + Math.random() * 3000); })();
+let PERSO, vue, bVue, regards = [], paupieres = [], sg, sd;
+document.head.insertAdjacentHTML('beforeend', '<style>.ap-regard,.ap-sg,.ap-sd{transition:none}.ap-cligne{transform-box:fill-box;transform-origin:center;transition:none}.ap-sg,.ap-sd{transform-box:fill-box;transform-origin:center}</style>');
+function monter(id) {
+  PERSO = PERSOS[id]; const P = PERSO;
+  const s = document.getElementById('modele-' + id).cloneNode(true);
+  s.removeAttribute('id'); s.style.display = 'block'; s.setAttribute('viewBox', '296 78 176 176');
+  const fond = s.querySelector('#arriere-plan'); if (fond) fond.setAttribute('display', 'none');
+  const suf = '-' + Math.random().toString(36).slice(2, 7);
+  s.querySelectorAll('[id]').forEach(n => n.id = n.id + suf);
+  s.innerHTML = s.innerHTML.replace(/url\(#([^)]+)\)/g, (m, k) => 'url(#' + k + suf + ')');
+  scene.innerHTML = ''; scene.appendChild(s); vue = s;
+  bVue = s.querySelector('[id^="bouche"]'); bVue.setAttribute('transform', 'translate(' + P.b + ')');
+  // les yeux : deux moitiés (gauche, droite), chacune décalée vers l'œil de ce personnage
+  const cg = 'cg' + suf, cd = 'cd' + suf, NS = 'http://www.w3.org/2000/svg';
+  s.querySelector('defs').insertAdjacentHTML('beforeend', '<clipPath id="' + cg + '"><rect x="300" y="100" width="' + (P.mil - 300 - (P.yG[0])) + '" height="140"/></clipPath><clipPath id="' + cd + '"><rect x="' + (P.mil - P.yD[0]) + '" y="100" width="160" height="140"/></clipPath>');
+  const moitie = (d, clip) => '<g transform="translate(' + d + ')"><g clip-path="url(#' + clip + ')"><g class="ap-regard"><g class="ap-cligne">' + YEUX.ouverts + '</g></g></g></g>';
+  s.querySelector('[id^="yeux"]').innerHTML = moitie(P.yG, cg) + moitie(P.yD, cd);
+  s.querySelector('[id^="sourcils"]').innerHTML = '<g class="ap-sg"><path fill="none" stroke="' + P.sc + '" stroke-width="' + P.sw + '" d="' + P.sG + '"/></g><g class="ap-sd"><path fill="none" stroke="' + P.sc + '" stroke-width="' + P.sw + '" d="' + P.sD + '"/></g>';
+  regards = [...s.querySelectorAll('.ap-regard')]; paupieres = [...s.querySelectorAll('.ap-cligne')];
+  sg = s.querySelector('.ap-sg'); sd = s.querySelector('.ap-sd');
+  bouche = ''; poserBouche('fermee'); poseCourante = null;
+  try { localStorage.setItem('personnage-qui-parle:perso', id); } catch (e) {}
+}
+(function cligner() { setTimeout(() => { paupieres.forEach(p => p.style.transform = 'scaleY(.08)'); setTimeout(() => { paupieres.forEach(p => p.style.transform = ''); cligner(); }, 120); }, 2200 + Math.random() * 3000); })();
 const sourcils = (h, inq) => { sg.style.transform = 'translateY(' + (-h) + 'px)' + (inq ? ' rotate(-6deg)' : ''); sd.style.transform = 'translateY(' + (-h) + 'px)' + (inq ? ' rotate(6deg)' : ''); };
 const REG = { face: [0, 0], droite: [2.6, 0.3], gauche: [-2.4, 0.3], haut: [0.5, -2.4], hautD: [2.3, -2.2], bas: [-0.3, 2.2] };
-const regarder = k => { const [x, y] = REG[k]; regard.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+const regarder = k => { const [x, y] = REG[k]; regards.forEach(r => r.style.transform = 'translate(' + x + 'px,' + y + 'px)'); };
 // LES MOTS CLÉS : seuls eux changent les yeux et les sourcils (sinon, pose neutre). Jamais de mouvement de tête, jamais d'yeux qui grossissent.
 const EXPR = {
   insiste:   { y: 'ouverts', r: 'face',   s: 2.5, inq: 0, quoi: 'elle insiste' },
@@ -229,7 +254,7 @@ let CHOIX = {};
 function chargerChoix() { try { const x = JSON.parse(localStorage.getItem(cleSto()) || 'null'); CHOIX = x || proposer(); } catch (e) { CHOIX = proposer(); } }
 const garderChoix = () => { try { localStorage.setItem(cleSto(), JSON.stringify(CHOIX)); } catch (e) {} };
 YEUX.plisL = '<g fill="#340f1a"><path d="M358.7 166.4h6.6v3.2a3.3 3.3 0 0 1-6.6 0z"/><path d="M395.6 167h6.8v3.3a3.4 3.4 0 0 1-6.8 0z"/></g><g fill="none" stroke="#340f1a" stroke-width="1.5"><path d="M357.6 166.2h8.8"/><path d="M394.5 166.8h9"/></g>';
-const formeYeux = k => { paupiere.innerHTML = YEUX[k]; };
+const formeYeux = k => { paupieres.forEach(p => p.innerHTML = YEUX[k]); };
 let poseCourante = null, CLES_K = [];
 const majCles = () => { CLES_K = Object.keys(CHOIX).map(Number).sort((a, b) => a - b).filter(k => MOTS[k] && EXPR[CHOIX[k]]).map(k => Object.assign({ k, e: CHOIX[k] }, EXPR[CHOIX[k]])); };
 function poserPose(P) { if (P === poseCourante) return; poseCourante = P; regarder(P.r); formeYeux(P.y); sourcils(P.s, P.inq); }
@@ -246,8 +271,8 @@ txt.onclick = ev => {
   if (i === ORDRE_EXPR.length - 1) delete CHOIX[k]; else CHOIX[k] = ORDRE_EXPR[i + 1];
   garderChoix(); majCles(); afficherTexte(); poseCourante = null;
 };
-var dernier = -1; let bouche = '', silenceDepuis = 0;
-function poserBouche(b) { if (b !== bouche) { bVue.innerHTML = BOUCHES[b]; bouche = b; } }
+var dernier = -1; var bouche = ''; let silenceDepuis = 0;
+function poserBouche(b) { if (b !== bouche) { bVue.innerHTML = BOUCHES[b].split('#a34337').join(PERSO.levre); bouche = b; } }
 let dernierPas = 0;
 function image(ts) {
   if (ts - dernierPas < 1000 / 12) { requestAnimationFrame(image); return; }
@@ -291,6 +316,12 @@ function dessinerOnde(t) {
 cv.onclick = ev => { const r = cv.getBoundingClientRect(); son.currentTime = (ev.clientX - r.left) / r.width * DUREE; };
 btn.onclick = () => { if (son.paused) { son.play(); btn.textContent = 'Pause'; } else { son.pause(); btn.textContent = 'Reprendre'; } };
 son.onended = () => { btn.textContent = 'Réécouter'; };
+const selP = document.getElementById('perso');
+selP.innerHTML = Object.keys(PERSOS).map(k => '<option value="' + k + '">' + PERSOS[k].nom + '</option>').join('');
+let persoDepart = 'femme'; try { persoDepart = localStorage.getItem('personnage-qui-parle:perso') || 'femme'; } catch (e) {}
+if (!PERSOS[persoDepart]) persoDepart = 'femme';
+selP.value = persoDepart; monter(persoDepart);
+selP.onchange = () => monter(selP.value);
 const sel = document.getElementById('audios');
 sel.innerHTML = CATALOGUE.map((a, i) => '<option value="' + i + '">' + a.cours + ' · ' + a.quoi + (a.ecran ? ' · ' + a.ecran : '') + '</option>').join('');
 function charger(i) {
