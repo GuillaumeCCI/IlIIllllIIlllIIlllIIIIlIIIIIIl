@@ -17,3 +17,7 @@ _b-*.html
 
 # Réglages VS Code propres à chaque ordinateur (tasks.json, lui, est partagé).
 .vscode/settings.json
+
+# Personnage qui parle : outil interne, à garder hors de GitHub (17/12)
+outils/personnage-qui-parle.mjs
+outils/personnage-qui-parle/
