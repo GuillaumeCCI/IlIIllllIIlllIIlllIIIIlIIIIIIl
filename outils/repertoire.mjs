@@ -213,7 +213,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:92vw;max-height:92vh;box-
 dialog img{display:block;max-width:90vw;max-height:80vh}dialog p{margin:0;padding:10px 16px;font-size:13px;color:var(--gris)}
 `;
 const page = (titre, ici, corps, script = '') => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)} · Répertoire</title><style>${CSS}</style></head><body>
-<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['videos.html', 'Vidéos et interactifs'], ['audios.html', 'Audios à fournir'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
+<header class="haut"><h1>Répertoire interne</h1><nav>${[['index.html', 'Accueil'], ['images.html', 'Images et icônes'], ['activites.html', 'Activités'], ['videos.html', 'Vidéos et interactifs'], ['audios.html', 'Audios à fournir'], ['personnage-qui-parle.html', 'Personnage qui parle'], ['temps.html', 'Temps passé']].map(([h, t]) => `<a href="${h}"${h === ici ? ' class="ici"' : ''}>${t}</a>`).join('')}</nav></header>
 <main>${corps}</main>${script ? `<script>${script}</script>` : ''}</body></html>`;
 const maj = `Mis à jour le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
 

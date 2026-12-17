@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Expressions du personnage · planche</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;font-family:system-ui,sans-serif;color:#1b2370}
+main{max-width:1500px;margin:auto;padding:24px}
+h1{margin:0 0 6px;font-size:26px}
+p.intro{margin:0 0 18px;color:#4b5375;font-size:15px;max-width:900px;line-height:1.5}
+.barre{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.barre label{display:flex;align-items:center;gap:7px;font-size:14px}
+.barre button{border:0;border-radius:9px;padding:10px 16px;background:#243e78;color:#fff;font:600 14px system-ui;cursor:pointer}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.carte{background:#fff;border-radius:14px;padding:10px 10px 12px;box-shadow:0 4px 16px rgba(27,35,112,.08);text-align:center}
+.carte svg{display:block;width:100%;height:auto;border-radius:10px;background:#eef1f8}
+.carte b{display:block;margin-top:8px;font-size:15px}
+.carte small{display:block;color:#5b6080;font-size:13px;margin-top:2px}
+.carte button{margin-top:8px;border:0;border-radius:8px;padding:6px 12px;background:#eef1f8;color:#243e78;font:600 13px system-ui;cursor:pointer}
+.carte button:hover{background:#dfe5f5}
+.anim{display:flex;gap:24px;align-items:center;margin:8px 0 26px;flex-wrap:wrap}
+.anim .scene{width:380px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 16px rgba(27,35,112,.08)}
+.anim .scene svg{display:block;width:100%;height:auto;border-radius:10px;background:#eef1f8}
+.anim p{max-width:520px;font-size:14px;color:#4b5375;line-height:1.5}
+h2{font-size:19px;margin:26px 0 12px}
+#modele{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Le personnage qui parle : planche d’expressions</h1>
+<p class="intro">Le personnage reste exactement le même : seuls la bouche, les sourcils et les yeux changent, dessinés en vecteur par-dessus le visage d’origine. Chaque tête se télécharge en SVG (fond transparent possible). En haut, un aperçu animé : la bouche enchaîne les formes comme si elle parlait.</p>
+
+<div class="barre">
+<label><input type="checkbox" id="corps"> Montrer le personnage en entier</label>
+<label><input type="checkbox" id="transparent"> Télécharger sans fond</label>
+</div>
+
+<h2>Aperçu : elle parle</h2>
+<div class="anim"><div class="scene" id="parle"></div><p>Elle parle par phrases, avec des pauses : la bouche suit les sons à un rythme irrégulier, les sourcils se lèvent sur les mots forts, le regard glisse entre deux phrases, elle cligne des yeux toutes les 2 à 5 secondes et finit ses idées par un sourire, un rire ou une réflexion.</p></div>
+
+<h2>Les bouches de la parole</h2>
+<div class="grille" id="g-parole"></div>
+<h2>Les expressions</h2>
+<div class="grille" id="g-expr"></div>
+<h2>Les regards et les sourcils</h2>
+<div class="grille" id="g-regards"></div>
+
+<!-- Le personnage d'origine (preview.html), sans modification -->
+<svg id="modele" xmlns="http://www.w3.org/2000/svg" width="768" height="1024" viewBox="0 0 768 1024" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="peau" x2="0" y2="1"><stop stop-color="#f8ac82"/><stop offset="1" stop-color="#fbbb91"/></linearGradient>
+<linearGradient id="brun" x2=".28" y2="1"><stop stop-color="#613a30"/><stop offset="1" stop-color="#40221e"/></linearGradient>
+<radialGradient id="rose"><stop stop-color="#f28572" stop-opacity=".42"/><stop offset="1" stop-color="#f28572" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="arriere-plan"><rect width="768" height="1024" fill="#4161b1"/><ellipse cx="391" cy="945" rx="163" ry="23" fill="#142345" opacity=".31"/></g>
+<g id="chevilles" fill="url(#peau)"><path d="M333 865H366L367 909H333ZM448 866H479L483 900L450 910Z"/><path fill="#dc8764" d="M333 872L366 866V899Q363 896 362 889C361 880 348 886 333 879ZM448 870L479 863L480 877L449 886Z"/></g>
+<g id="baskets" fill="#f8f0e7"><path d="M275 948Q273 934 284 928C301 919 313 907 325 890C330 882 344 884 347 891C350 899 363 908 366 895L367 890C373 890 374 915 375 922V930C375 935 356 938 346 942C332 949 331 955 307 955Q281 955 275 948Z"/><path d="M445 930Q444 901 449 894Q450 905 457 896C461 881 482 885 486 897Q493 918 506 932C512 940 514 951 509 955C499 962 459 962 455 949C453 937 445 936 445 930Z"/><g fill="none" stroke="#bfb7ae" stroke-width="1.8"><path d="M277 936C282 942 311 945 330 938Q350 929 365 926L374 921M298 919Q311 919 320 941M344 895Q331 900 313 926M332 944Q346 936 373 928"/><path d="M445 924Q454 934 456 941C469 950 498 950 510 943M456 941L465 943Q464 940 473 931Q469 908 458 899M481 894Q491 926 505 933"/><path stroke-width="2.6" d="M319 898Q335 896 343 903M313 904Q326 902 338 909M307 909Q321 907 332 914M302 914Q315 913 326 920M297 920Q311 918 320 925M459 902Q471 896 484 900M462 908Q474 903 487 907M465 914Q477 909 490 913M467 920Q478 915 492 919M470 926Q483 921 495 925"/></g></g>
+<g id="jean"><path fill="#5c86ab" d="M303 486C284 535 290 577 299 652L310 731C310 778 318 808 321 857L375 855C376 815 378 776 373 735L375 712L374 684L377 616L380 586C389 619 401 679 410 729Q418 754 418 769L434 858L487 853Q487 774 476 732L477 716L474 697L473 586L468 540Q459 510 443 481L310 470Z"/><path fill="#466a8d" d="M296 507Q359 478 413 500L444 510L451 490L405 474L313 476ZM314 549Q339 551 358 565Q340 560 314 549M334 570Q349 568 373 577Q382 580 380 600L374 671Q369 607 361 585C359 579 344 578 334 570M400 568Q414 561 443 561Q424 567 400 569M422 555Q435 548 453 547Q438 553 422 555M386 578Q404 575 417 581Q402 580 386 578M317 734Q338 748 335 755Q324 755 317 734M425 734Q447 746 450 753Q437 755 425 734M470 715L479 741Q461 726 470 715"/><g fill="none" stroke="#385b7e" stroke-width="2"><path d="M297 504Q353 498 406 503M295 519Q318 519 322 497M295 524Q320 524 327 496M330 494L329 506L336 507L338 491M364 481Q364 552 373 577M381 508V546Q381 555 368 559M400 488L402 508L409 509L408 492M416 504Q426 525 457 524M416 512Q430 533 455 529M458 525Q470 577 468 623L470 699M372 588Q367 645 366 722Q363 738 367 752Q370 776 367 853"/></g><circle fill="#b5acaa" cx="373" cy="493" r="4.4"/><path fill="#99b7d1" d="M318 854Q320 851 325 854Q349 861 375 850Q378 849 378 854V867C378 873 338 881 320 872ZM431 855Q432 852 436 853Q464 860 486 848Q491 846 491 853L492 865Q475 882 433 872Z"/><path stroke="#385879" stroke-width="3" fill="none" d="M322 853Q348 860 374 851M434 853Q462 860 486 849"/><path stroke="#5481a7" stroke-width="1.4" d="M367 855L366 872M372 853L371 871M487 850L488 867"/></g>
+<g id="cheveux-dos" fill="url(#brun)"><path d="M309 235C282 201 309 195 316 158C322 110 359 86 385 89Q396 89 406 100C441 99 444 145 446 166C449 206 471 208 463 237Q468 258 450 274L342 299L302 290C275 270 304 250 309 235ZM307 191Q294 211 308 232Q301 207 307 191ZM447 190Q449 203 462 231Q465 219 447 190Z" fill-rule="evenodd"/><path fill="#623a30" d="M432 185C438 211 418 222 430 250L441 257C445 236 429 237 436 208C436 227 455 239 446 260Q458 249 448 224Q461 242 452 260L460 263Q469 241 452 213L442 169Z"/></g>
+<g id="bras-gauche"><path fill="url(#peau)" d="M277 364L274 415Q265 450 265 472L263 547L257 580Q256 584 264 606L280 621Q285 625 284 618Q292 624 289 615L287 611Q295 613 286 602Q290 586 290 566L284 545Q290 512 298 500L320 425L317 370ZM278 577Q281 593 278 597Q274 591 278 577Z" fill-rule="evenodd"/><path fill="#df8b68" d="M276 378L302 391Q304 425 293 468L291 511L303 486L319 389L307 375L277 369ZM274 571Q265 594 285 617L284 615L289 619L286 610L290 611L285 603Q280 605 277 594ZM261 582L264 606L269 611Z"/></g>
+<g id="cou"><path fill="url(#peau)" d="M359 212C363 240 364 257 346 277Q388 310 429 252C403 252 408 230 407 211Z"/><path fill="#dc7d5e" d="M360 219L407 211V227Q375 258 362 238Q365 251 357 272L351 271Q365 251 360 219"/></g>
+<g id="t-shirt"><path fill="#f3e9de" d="M292 276C281 279 274 320 259 361Q274 373 308 380C317 441 288 458 298 481Q291 494 295 509L299 505Q336 494 352 483Q378 486 394 484L433 497L464 519Q479 512 460 481L458 456C467 443 452 436 455 415L462 367L466 378Q496 374 520 354C505 327 495 287 483 273C473 260 454 261 422 251C410 275 377 286 352 269L320 268Z"/><path fill="#d9c6b6" d="M293 321L301 343L306 320Q303 357 308 380L296 377L300 355ZM308 445L325 403Q322 431 308 445M349 379Q365 409 398 450Q366 429 349 379M424 382Q435 405 442 412Q452 394 457 359Q455 330 462 311L461 349Q467 326 473 316L465 359L471 377L466 378L462 368L454 420Q454 434 458 445L450 448Q434 426 424 382M462 308Q466 283 478 272Q470 283 462 308M313 474Q320 471 338 476L365 483Q354 481 344 483Q321 489 308 488L331 482ZM404 468Q422 452 438 453Q460 454 445 434L458 449Q452 455 461 464L452 479Q454 449 406 469M398 482Q427 471 435 475Q440 478 416 482Q441 488 451 474L439 496L394 484ZM463 498L464 519Q476 512 465 495"/><path fill="none" stroke="#d7c3b4" stroke-width="1.7" d="M348 278C374 294 410 288 430 258M466 369Q495 362 513 347M266 353Q280 363 300 368M294 282L302 311"/></g>
+<g id="bras-droit"><path fill="url(#peau)" d="M470 378Q491 374 510 361C515 384 524 414 521 426Q513 449 470 495Q458 508 453 523Q435 525 420 508Q407 522 399 517Q398 515 403 511L421 495C431 485 441 490 449 480Q466 454 484 416Z"/><path fill="#e18c68" d="M470 378Q490 374 510 361L511 367Q497 380 474 387ZM483 415Q490 408 500 411Q489 413 484 418ZM445 522L463 501L453 523ZM420 508L425 504L423 511Z"/></g>
+<g id="visage">
+<path fill="url(#peau)" d="M346 185Q353 114 386 121Q419 120 421 175C428 161 440 172 434 187Q429 201 418 198C411 222 387 237 369 229Q347 219 344 198Q335 200 335 184Z"/>
+<path fill="#de8665" d="M345 199Q335 199 335 184L363 124L387 124C355 128 375 158 344 188ZM398 126Q412 128 418 162Q408 128 398 126M422 186Q426 170 432 175Q426 176 427 181Q432 186 423 192L426 183Z"/>
+<ellipse cx="357" cy="187" rx="14" ry="12" fill="url(#rose)"/>
+<ellipse cx="404" cy="187" rx="17" ry="12" fill="url(#rose)"/>
+<g id="yeux"></g>
+<g id="sourcils"></g>
+<path fill="none" stroke="#d77653" stroke-width="2.6" d="M374 163Q376 176 374 188L378 190"/>
+<g id="bouche"></g>
+</g>
+<g id="cheveux" fill="url(#brun)"><path d="M320 148C328 109 366 84 390 90Q400 92 405 101C429 95 445 133 444 169Q428 163 422 176C419 171 423 164 417 154C409 140 415 126 391 126C366 120 365 135 360 152Q356 171 337 188C328 205 366 218 353 269C349 281 373 319 338 327Q353 319 350 305C347 316 336 320 337 332Q338 342 348 342Q339 350 330 342Q332 354 315 353C332 343 303 340 311 321Q298 326 293 313C306 320 314 305 303 294Q280 274 302 248C328 217 287 217 314 175Z"/><path fill="#60382f" d="M305 287C294 261 323 255 317 233C315 255 293 254 298 281C288 260 316 250 309 219C302 183 334 190 356 155C351 182 310 184 325 229Q325 213 331 205C331 221 357 236 340 262Q323 280 333 291C314 276 340 261 330 239C335 256 312 269 325 288Q341 305 329 318C320 333 344 352 315 353C334 341 301 340 311 321C331 311 297 289 312 262Q302 271 319 293Q313 291 305 287Z"/><path fill="#40201c" d="M315 177C324 164 336 158 339 139Q349 109 368 107C348 114 345 133 340 150Q334 163 315 177M361 140C365 105 389 109 396 127Q365 119 361 140M376 103Q397 98 399 122Q394 104 376 103M404 103Q407 115 398 123ZM414 125C428 132 420 150 440 164Q425 161 422 145Q420 132 414 125M329 240C342 260 312 273 331 293C307 271 340 263 329 240"/><path fill="#925747" d="M325 138Q327 126 337 118L333 131L341 125Q338 143 335 135L336 132Q327 144 331 134ZM343 140Q349 122 351 127L350 133Q359 123 353 137Q360 132 351 147Q348 147 352 135Q345 150 343 140M321 197C329 184 348 183 360 146Q359 169 339 183ZM424 131Q430 130 433 139L430 126Q434 127 439 140L434 135L435 142L427 133L431 146Z"/><path fill="none" stroke="#8c5141" stroke-width="2" d="M304 270C303 256 319 252 317 236"/></g>
+</svg>
+
+<script>
+// ---------- Les pièces du visage (coordonnées du dessin d'origine : bouche autour de 382,203) ----------
+const LEVRE = '#a34337', INT = '#5a1a26', LANGUE = '#e0787a', DENTS = '#fffaf4';
+const ouverte = (d, opts = {}) => {
+  // d : contour de l'ouverture ; dents en haut / langue en bas, découpées dans l'ouverture
+  const id = 'c' + Math.random().toString(36).slice(2, 8);
+  return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>'
+    + '<path d="' + d + '" fill="' + INT + '"/>'
+    + '<g clip-path="url(#' + id + ')">'
+    + (opts.dents ? '<rect x="371" y="' + ((opts.dentsY || 195) - 3) + '" width="22" height="' + ((opts.dentsH || 5.5) + 3) + '" rx="2.5" fill="' + DENTS + '"/>' : '')
+    + (opts.dentsBas ? '<rect x="373" y="' + opts.dentsBas + '" width="18" height="5" rx="2" fill="' + DENTS + '"/>' : '')
+    + (opts.langue ? '<ellipse cx="' + (opts.langueX || 382) + '" cy="' + opts.langue + '" rx="' + (opts.langueRx || 9) + '" ry="6" fill="' + LANGUE + '"/>' : '')
+    + '</g>';
+};
+const trait = (d, w = 1.9) => '<path d="' + d + '" fill="none" stroke="' + LEVRE + '" stroke-width="' + w + '"/>';
+
+const BOUCHES = {
+  repos: trait('M365 202Q387 207 399 199'),                                   // le sourire d'origine
+  fermee: trait('M368 203Q382 205 396 202'),
+  sourire: trait('M364 199Q382 212 400 198', 2.1),
+  sourireCoin: trait('M367 204Q384 206 399 197', 2),
+  pincee: trait('M371 203Q382 202 393 203', 2.6),
+  doute: trait('M367 205Q376 200 384 203Q391 206 397 201', 2),
+  triste: trait('M368 206Q382 198 396 206', 2),
+  A: ouverte('M368 199Q382 196 396 199Q394 214 382 216Q370 214 368 199Z', { dents: 1, dentsY: 194, dentsH: 5, langue: 216 }),
+  Apetit: ouverte('M371 200Q382 198 393 200Q391 208 382 209Q373 208 371 200Z', { langue: 211 }),
+  E: ouverte('M365 199Q382 202 399 198Q393 207 382 207.5Q371 207 365 199Z', { dents: 1, dentsY: 198, dentsH: 4 }),
+  I: ouverte('M366 200Q382 201 398 199Q392 205 382 205.5Q372 205 366 200Z', { dents: 1, dentsY: 198, dentsH: 3.5, dentsBas: 203.5 }),
+  O: ouverte('M382 197.5C389 197.5 389 211 382 211C375 211 375 197.5 382 197.5Z', { langue: 213, langueRx: 5 }),
+  OU: ouverte('M382 200C386.5 200 386.5 208 382 208C377.5 208 377.5 200 382 200Z'),
+  MBP: trait('M369 203Q382 204.5 395 203', 3.2),
+  FV: ouverte('M368 201Q382 199 396 201Q392 206 382 206Q372 206 368 201Z', { dents: 1, dentsY: 199, dentsH: 4.5 }),
+  L: ouverte('M368 199Q382 197 396 199Q393 211 382 212Q371 211 368 199Z', { dents: 1, dentsY: 194, dentsH: 4.5, langue: 201, langueRx: 6 }),
+  rire: ouverte('M363 197Q382 201 401 196Q397 216 382 218Q367 216 363 197Z', { dents: 1, dentsY: 194, dentsH: 6.5, langue: 219, langueRx: 10 }),
+  langue: ouverte('M368 200Q382 199 396 200Q392 209 382 210Q372 209 368 200Z', { langue: 210, langueRx: 7 }),
+  surprise: ouverte('M382 196C391 196 391 214 382 214C373 214 373 196 382 196Z', { langue: 216, langueRx: 6 })
+};
+const YEUX = {
+  ouverts: '<g fill="#340f1a"><ellipse cx="362" cy="168" rx="3.3" ry="5.1"/><ellipse cx="399" cy="168.6" rx="3.4" ry="5.3"/></g>',
+  fermes: '<g fill="none" stroke="#340f1a" stroke-width="2.4"><path d="M357 169Q362 172.5 367 169"/><path d="M394 169.5Q399 173 404 169.5"/></g>',
+  rieurs: '<g fill="none" stroke="#340f1a" stroke-width="2.4"><path d="M357 170Q362 164.5 367 170"/><path d="M394 170.5Q399 165 404 170.5"/></g>',
+  grands: '<g fill="#340f1a"><ellipse cx="362" cy="167.5" rx="3.8" ry="6"/><ellipse cx="399" cy="168" rx="3.9" ry="6.2"/></g>',
+  droite: '<g fill="#340f1a"><ellipse cx="364.6" cy="168.4" rx="3.2" ry="5"/><ellipse cx="401.6" cy="169" rx="3.3" ry="5.2"/></g>',
+  gauche: '<g fill="#340f1a"><ellipse cx="359.4" cy="168.4" rx="3.2" ry="5"/><ellipse cx="396.4" cy="169" rx="3.3" ry="5.2"/></g>',
+  haut: '<g fill="#340f1a"><ellipse cx="362.6" cy="165.6" rx="3.2" ry="4.8"/><ellipse cx="399.6" cy="166.2" rx="3.3" ry="5"/></g>',
+  bas: '<g fill="#340f1a"><ellipse cx="361.6" cy="171" rx="3.2" ry="4.2"/><ellipse cx="398.6" cy="171.6" rx="3.3" ry="4.3"/></g><g fill="none" stroke="#340f1a" stroke-width="1.6"><path d="M357.5 168.4h9"/><path d="M394.5 169h9.2"/></g>',
+  plisses: '<g fill="#340f1a"><path d="M358.4 166.6h7.2v2.6a3.6 2.6 0 0 1-7.2 0z"/><path d="M395.4 167.2h7.4v2.6a3.7 2.6 0 0 1-7.4 0z"/></g><g fill="none" stroke="#340f1a" stroke-width="1.7"><path d="M357 166.4h10"/><path d="M394 167h10.4"/></g><g fill="none" stroke="#340f1a" stroke-width="1.4"><path d="M358 172.6Q362 174 366 172.6"/><path d="M395 173.2Q399 174.6 403 173.2"/></g>',
+  clin: '<g fill="#340f1a"><ellipse cx="362" cy="168" rx="3.3" ry="5.1"/></g><g fill="none" stroke="#340f1a" stroke-width="2.4"><path d="M394 170.5Q399 165 404 170.5"/></g>',
+  pointes: '<g fill="#340f1a"><ellipse cx="362" cy="168" rx="1.9" ry="2.6"/><ellipse cx="399" cy="168.6" rx="1.9" ry="2.7"/></g>',
+  ciel: '<g fill="#340f1a"><path d="M358.7 168a3.3 3.3 0 0 1 6.6 0z"/><path d="M395.6 168.6a3.4 3.4 0 0 1 6.8 0z"/></g><g fill="none" stroke="#340f1a" stroke-width="1.6"><path d="M357.5 168.2h9"/><path d="M394.5 168.8h9.2"/></g>',
+  mi: '<g fill="#340f1a"><path d="M358.7 168h6.6v2.2a3.3 3.3 0 0 1-6.6 0z"/><path d="M395.6 168.6h6.8v2.3a3.4 3.4 0 0 1-6.8 0z"/></g><g fill="none" stroke="#340f1a" stroke-width="1.6"><path d="M357.5 167.8h9"/><path d="M394.5 168.4h9.2"/></g>'
+};
+const SOURCILS = {
+  normaux: 'M351 156Q361 152 368 156M389 158Q402 153 412 157',
+  hauts: 'M351 151Q361 146 368 150M389 152Q402 146 412 151',
+  froncés: 'M352 155Q361 153 368 158M389 159Q401 154 411 155',
+  doute: 'M351 156Q361 152 368 156M389 153Q402 147 412 153',
+  inquiets: 'M351 156Q359 152 367 149M390 149Q401 152 411 156',
+  colere: 'M351 152Q360 154 368 160M389 160Q401 154 411 152',
+  gauche: 'M351 150Q361 144 368 149M389 158Q402 153 412 157',
+  plats: 'M351 157H368M389 158H412',
+  bas: 'M351 159Q361 156 368 159M389 160Q402 156 412 160',
+  tristes: 'M351 158Q360 155 367 151M390 152Q401 155 411 159'
+};
+
+const MODELE = document.getElementById('modele');
+function dessin(e, entier) {
+  const s = MODELE.cloneNode(true);
+  s.removeAttribute('id'); s.style.display = 'block';
+  s.querySelector('#bouche').innerHTML = BOUCHES[e.b];
+  s.querySelector('#yeux').innerHTML = YEUX[e.y || 'ouverts'];
+  s.querySelector('#sourcils').innerHTML = '<path fill="none" stroke="#751f20" stroke-width="3" d="' + SOURCILS[e.s || 'normaux'] + '"/>';
+  s.setAttribute('viewBox', entier ? '0 0 768 1024' : '296 78 176 176');
+  if (!entier) s.querySelector('#arriere-plan').setAttribute('display', 'none');
+  // identifiants uniques (dégradés, découpes) pour que les dessins ne se mélangent pas dans la page
+  const suf = '-' + Math.random().toString(36).slice(2, 7);
+  s.querySelectorAll('[id]').forEach(n => n.id = n.id + suf);
+  s.innerHTML = s.innerHTML.replace(/url\(#([^)]+)\)/g, (m, k) => 'url(#' + k + (/-[a-z0-9]{5}$/.test(k) ? '' : suf) + ')');
+  return s;
+}
+
+const PAROLE = [
+  { b: 'repos', n: 'Repos', d: 'la bouche d’origine' },
+  { b: 'fermee', n: 'Fermée', d: 'entre deux mots' },
+  { b: 'MBP', n: 'M · B · P', d: 'lèvres serrées' },
+  { b: 'Apetit', n: 'A léger', d: 'bouche entrouverte' },
+  { b: 'A', n: 'A', d: 'grande ouverture, dents du haut' },
+  { b: 'E', n: 'É · È', d: 'étirée, dents visibles' },
+  { b: 'I', n: 'I', d: 'étirée, presque fermée' },
+  { b: 'O', n: 'O', d: 'arrondie' },
+  { b: 'OU', n: 'OU', d: 'petite et ronde' },
+  { b: 'FV', n: 'F · V', d: 'dents sur la lèvre' },
+  { b: 'L', n: 'L · T · D', d: 'pointe de langue en haut' },
+  { b: 'langue', n: 'Langue visible', d: 'entre deux sons' }
+];
+const EXPR = [
+  { b: 'sourire', y: 'ouverts', s: 'normaux', n: 'Sourit', d: 'accueillante' },
+  { b: 'rire', y: 'rieurs', s: 'hauts', n: 'Rit', d: 'yeux plissés' },
+  { b: 'sourireCoin', y: 'ouverts', s: 'doute', n: 'Complice', d: 'sourire en coin' },
+  { b: 'surprise', y: 'grands', s: 'hauts', n: 'Surprise', d: 'bouche ronde' },
+  { b: 'doute', y: 'mi', s: 'doute', n: 'Dubitative', d: 'un sourcil levé' },
+  { b: 'pincee', y: 'ouverts', s: 'froncés', n: 'Agacée', d: 'lèvres pincées' },
+  { b: 'triste', y: 'mi', s: 'tristes', n: 'Déçue', d: 'coins tombants' },
+  { b: 'fermee', y: 'fermes', s: 'normaux', n: 'Cligne', d: 'yeux fermés' },
+  { b: 'E', y: 'ouverts', s: 'hauts', n: 'Explique', d: 'parle avec énergie' },
+  { b: 'A', y: 'rieurs', s: 'hauts', n: 'S’exclame', d: 'enthousiaste' },
+  { b: 'fermee', y: 'mi', s: 'normaux', n: 'Écoute', d: 'calme, attentive' },
+  { b: 'pincee', y: 'mi', s: 'tristes', n: 'Hésite', d: 'gênée' }
+];
+const REGARDS = [
+  { b: 'repos', y: 'droite', s: 'normaux', n: 'Regarde à droite', d: 'vers son interlocuteur' },
+  { b: 'repos', y: 'gauche', s: 'normaux', n: 'Regarde à gauche', d: 'vers l’autre côté' },
+  { b: 'fermee', y: 'haut', s: 'hauts', n: 'Réfléchit', d: 'regard en l’air' },
+  { b: 'fermee', y: 'bas', s: 'bas', n: 'Lit', d: 'regard vers le bas' },
+  { b: 'sourireCoin', y: 'clin', s: 'gauche', n: 'Clin d’œil', d: 'complice' },
+  { b: 'pincee', y: 'plisses', s: 'colere', n: 'Méfiante', d: 'yeux plissés' },
+  { b: 'pincee', y: 'ouverts', s: 'colere', n: 'En colère', d: 'sourcils très froncés' },
+  { b: 'triste', y: 'ouverts', s: 'inquiets', n: 'Inquiète', d: 'sourcils relevés au milieu' },
+  { b: 'fermee', y: 'ciel', s: 'plats', n: 'Lève les yeux au ciel', d: 'lassée' },
+  { b: 'surprise', y: 'pointes', s: 'hauts', n: 'Choquée', d: 'pupilles minuscules' },
+  { b: 'doute', y: 'droite', s: 'gauche', n: 'Sceptique', d: 'un sourcil levé, regard de côté' },
+  { b: 'fermee', y: 'mi', s: 'plats', n: 'Blasée', d: 'paupières lourdes' },
+  { b: 'sourire', y: 'haut', s: 'hauts', n: 'Rêveuse', d: 'sourit, regard en l’air' },
+  { b: 'OU', y: 'gauche', s: 'inquiets', n: 'Embarrassée', d: 'regard fuyant' },
+  { b: 'rire', y: 'fermes', s: 'hauts', n: 'Éclate de rire', d: 'yeux fermés' },
+  { b: 'sourire', y: 'bas', s: 'inquiets', n: 'Timide', d: 'sourit en baissant les yeux' },
+  { b: 'E', y: 'grands', s: 'colere', n: 'Proteste', d: 'parle, fâchée' },
+  { b: 'A', y: 'grands', s: 'inquiets', n: 'Panique', d: 'bouche ouverte, sourcils inquiets' }
+];
+
+const corps = document.getElementById('corps'), transp = document.getElementById('transparent');
+function telecharger(e, nom) {
+  const s = dessin(e, corps.checked);
+  if (transp.checked) s.querySelectorAll('[id^="arriere-plan"]').forEach(n => n.remove());
+  s.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(s);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+  a.download = 'personnage-' + nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.svg';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function remplir() {
+  [['g-parole', PAROLE], ['g-expr', EXPR], ['g-regards', REGARDS]].forEach(([id, L]) => {
+    const g = document.getElementById(id); g.innerHTML = '';
+    L.forEach(e => {
+      const c = document.createElement('div'); c.className = 'carte';
+      c.appendChild(dessin(e, corps.checked));
+      c.insertAdjacentHTML('beforeend', '<b>' + e.n + '</b><small>' + e.d + '</small><button>↓ SVG</button>');
+      c.querySelector('button').onclick = () => telecharger(e, e.n);
+      g.appendChild(c);
+    });
+  });
+}
+corps.onchange = remplir; remplir();
+
+// ---------- Aperçu animé : elle parle, comme dans une vraie conversation ----------
+// Les yeux et les sourcils ne sont JAMAIS redessinés ailleurs : ils glissent en douceur
+// (regard = déplacement des pupilles, sourcils = montée/descente, clignement = paupière qui se ferme).
+const scene = document.getElementById('parle');
+const vue = dessin({ b: 'repos' }, false); scene.appendChild(vue);
+const bVue = vue.querySelector('[id^="bouche"]'), yVue = vue.querySelector('[id^="yeux"]'), sVue = vue.querySelector('[id^="sourcils"]');
+yVue.innerHTML = '<g class="ap-regard"><g class="ap-cligne">' + YEUX.ouverts + '</g></g>';
+sVue.innerHTML = '<g class="ap-sg"><path fill="none" stroke="#751f20" stroke-width="3" d="M351 156Q361 152 368 156"/></g><g class="ap-sd"><path fill="none" stroke="#751f20" stroke-width="3" d="M389 158Q402 153 412 157"/></g>';
+document.head.insertAdjacentHTML('beforeend', '<style>'
+  + '.ap-regard,.ap-sg,.ap-sd{transition:transform .08s ease-out}'
+  + '.ap-cligne{transform-box:fill-box;transform-origin:center;transition:transform .07s}'
+  + '.ap-sg,.ap-sd{transform-box:fill-box;transform-origin:center}</style>');
+const regard = vue.querySelector('.ap-regard'), paupiere = vue.querySelector('.ap-cligne'), sg = vue.querySelector('.ap-sg'), sd = vue.querySelector('.ap-sd');
+const REG = { face: [0, 0], droite: [1.6, 0.2], haut: [0.3, -1.5], bas: [-0.3, 1.4] };
+const SRC = { normaux: [0, 0, 0, 0], hauts: [-2.5, 0, -2.5, 0], unLeve: [0, 0, -3.5, -3], inquiets: [-1.5, -6, -1.5, 6] }; // [monte gauche, rot gauche, monte droit, rot droit]
+const regarder = k => { const [x, y] = REG[k]; regard.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+const sourciller = k => { const [mg, rg, md, rd] = SRC[k]; sg.style.transform = 'translateY(' + mg + 'px) rotate(' + rg + 'deg)'; sd.style.transform = 'translateY(' + md + 'px) rotate(' + rd + 'deg)'; };
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+(function cligner() {
+  setTimeout(() => { paupiere.style.transform = 'scaleY(.08)'; setTimeout(() => { paupiere.style.transform = ''; cligner(); }, 120); }, 2000 + Math.random() * 3000);
+})();
+const PHRASES = [
+  { sons: 'MAApetitELOfermeeEAIrepos', s: 'normaux', r: 'face', fin: { b: 'sourire', s: 'normaux', r: 'face', t: 900 } },
+  { sons: 'EOULAMBPEIOfermeeAEL', s: 'normaux', r: 'face', fort: 'hauts', fin: { b: 'fermee', s: 'hauts', r: 'haut', t: 1100 } },
+  { sons: 'FVAILEOUEfermeeMBPAEOrepos', s: 'normaux', r: 'droite', fin: { b: 'sourireCoin', s: 'unLeve', r: 'droite', t: 1000 } },
+  { sons: 'AEOApetitLIEMBPOUA', s: 'normaux', r: 'face', fort: 'hauts', fin: { b: 'rire', s: 'hauts', r: 'face', t: 1200 } },
+  { sons: 'ILEAfermeeOEMBPAI', s: 'inquiets', r: 'face', fin: { b: 'fermee', s: 'normaux', r: 'face', t: 700 } },
+  { sons: 'EAOULFVEApetitIOrepos', s: 'normaux', r: 'face', fort: 'hauts', fin: { b: 'sourire', s: 'normaux', r: 'face', t: 1400 } }
+];
+const CLES = ['Apetit', 'fermee', 'repos', 'MBP', 'FV', 'OU', 'A', 'E', 'I', 'O', 'L', 'M'];
+const decoupe = t => { const r = []; while (t) { const k = CLES.find(c => t.startsWith(c)); r.push(k === 'M' ? 'MBP' : k); t = t.slice(k.length); } return r; };
+(async function parler() {
+  for (;;) for (const P of PHRASES) {
+    regarder(P.r); sourciller(P.s);
+    const sons = decoupe(P.sons), mil = Math.floor(sons.length / 2);
+    for (let n = 0; n < sons.length; n++) {
+      bVue.innerHTML = BOUCHES[sons[n]];
+      if (P.fort && n === mil) sourciller(P.fort);
+      if (P.fort && n === mil + 4) sourciller(P.s);
+      await attendre(85 + Math.random() * 70);
+    }
+    bVue.innerHTML = BOUCHES[P.fin.b]; regarder(P.fin.r); sourciller(P.fin.s);
+    await attendre(P.fin.t);
+  }
+})();
+</script>
+</main>
+</body>
+</html>
